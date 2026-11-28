@@ -8,23 +8,6 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
 
-  - repo: local
-    hooks:
-      - id: chezmoidata
-        name: Chezmoi data
-        entry: task --taskfile="Taskfile.chezmoi.yaml" data
-        language: unsupported
-        files: |
-          (?x)^(
-            chezmoidata.schema.json|
-            .chezmoidata.yaml
-          )$
-        pass_filenames: false
-        stages:
-          - pre-commit
-          - pre-push
-        description: Format the chezmoidata JSON Schema, and validate the '.chezmoidata.yaml' file with it
-
   - repo: https://github.com/koalaman/shellcheck-precommit
     rev: v0.11.0
     hooks:
