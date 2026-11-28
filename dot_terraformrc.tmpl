@@ -5,10 +5,10 @@
 
 {{if lookPath "op" -}}
 credentials "app.terraform.io" {
-  {{- if eq .profile "personal"}}
+  {{- if ne (printf "%.4s" .chezmoi.hostname | lower) "ovo-"}}
   // Personal token - managed by chezmoi
   token = "{{onepasswordRead "op://Personal/Terraform Cloud - personal/Token" "my.1password.com"}}"
-  {{- else if eq .profile "ovo"}}
+  {{- else}}
   // OVO token - managed by chezmoi
   token = "{{onepasswordRead "op://Private/OVO Terraform Cloud token/credential" "ovotech.1password.com"}}"
   {{- end}}

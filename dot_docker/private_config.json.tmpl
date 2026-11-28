@@ -1,4 +1,4 @@
-{{ if eq .profile "ovo" -}}
+{{ if eq (printf "%.4s" .chezmoi.hostname | lower) "ovo-" -}}
 {
   "auths": {
     "ghcr.io": {}

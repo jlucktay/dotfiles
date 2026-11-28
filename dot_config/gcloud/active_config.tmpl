@@ -1,1 +1,1 @@
-{{- .profile -}}
+{{- if eq (printf "%.4s" .chezmoi.hostname | lower) "ovo-" }}ovo{{ else }}personal{{ end -}}

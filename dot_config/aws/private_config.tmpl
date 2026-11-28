@@ -2,7 +2,7 @@
 
 {{ if and
   (lookPath "aws")
-  (eq .profile "ovo")
+  (eq (printf "%.4s" .chezmoi.hostname | lower) "ovo-")
 -}}
 [sso-session ovo-sso]
 sso_region = eu-west-1

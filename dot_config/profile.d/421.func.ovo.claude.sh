@@ -1,13 +1,3 @@
-if ! chezmoi_profile=$(yq --exit-status ".profile" "$HOME"/.local/share/chezmoi/.chezmoidata.yaml); then
-	return 0
-fi
-
-if [[ $chezmoi_profile != "ovo" ]]; then
-	unset chezmoi_profile
-
-	return 0
-fi
-
 # OVO Claude Code wrapper: tags telemetry with resource attributes; the exporter endpoint comes from managed settings
 claude-ovo() {
 	local -
@@ -26,5 +16,3 @@ claude-ovo() {
 
 	command claude "$@"
 }
-
-unset chezmoi_profile

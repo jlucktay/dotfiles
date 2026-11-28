@@ -36,6 +36,6 @@ aws-sso.*.csv
 .config/_agents/rules/gnu-coreutils.md
 {{ end -}}
 
-{{ if ne .profile "ovo" -}}
+{{ if ne (printf "%.4s" .chezmoi.hostname | lower) "ovo-" -}}
 .sidekick/
 {{ end -}}

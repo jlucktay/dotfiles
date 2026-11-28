@@ -1,4 +1,4 @@
-{{ if ne .profile "ovo" -}}
+{{ if ne (printf "%.4s" .chezmoi.hostname | lower) "ovo-" -}}
 ovo-open-prs/
 {{ end -}}
 
