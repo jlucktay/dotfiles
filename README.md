@@ -4,11 +4,20 @@
 
 ## Bootstrap
 
-Run this to bootstrap a new environment:
+1. On macOS, install [Homebrew](https://brew.sh) first, which also installs the Xcode Command Line Tools. The bootstrap script stops and points back there when `brew` is missing.
 
-``` shell
-curl --fail --location --silent https://raw.githubusercontent.com/jlucktay/dotfiles/main/bootstrap.sh | bash
-```
+1. Run the bootstrap script, which installs mise to `~/bin/mise` and has it provide chezmoi for the first `chezmoi init --apply`:
+
+    ``` shell
+    curl --fail --location --silent https://raw.githubusercontent.com/jlucktay/dotfiles/main/bootstrap.sh | bash
+    ```
+
+1. Open a new terminal so mise activates, then finish off. Sign in to the 1Password CLI first, with `op signin` or the 1Password app's CLI integration, as chezmoi doesn't prompt for it. The first apply ran before `op` was installed, so secrets such as Git's email address and signing key are only filled in by this second apply, which also retries any `run_once_` script that failed:
+
+    ``` shell
+    mise install
+    chezmoi apply
+    ```
 
 ### Reminders
 
