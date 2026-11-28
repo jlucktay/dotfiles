@@ -37,3 +37,17 @@ From a git worktree of this repo, pass `--source=<worktree>` to each `chezmoi` c
 ## Portability
 
 - Committed scripts call tools by their portable names, such as `sed` and `ls`. The `g`-prefixed GNU builds come from the `coreutils`, `gawk` and `gnu-sed` packages in `Brewfile`, so they exist only on a Mac where those are installed; on Linux the plain names are already GNU.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in the repo's GitHub Issues (`jlucktay/dotfiles`), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage roles use the default label strings. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
