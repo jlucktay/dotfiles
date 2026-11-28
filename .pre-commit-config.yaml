@@ -21,3 +21,8 @@ repos:
         stages:
           - pre-commit
           - pre-push
+        exclude: |
+          (?x)^(
+            bin/lib/300\.shflags\.v1\.3\.0\.sh|
+            posh-git-prompt\.sh
+          )$
