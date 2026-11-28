@@ -1,6 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+os_name=$(uname -s)
+
+if [[ $os_name == Darwin ]]; then
+	if ! command -v brew &> /dev/null; then
+		for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+			if [[ -x $brew_bin ]]; then
+				brew_env=$("$brew_bin" shellenv)
+				eval "$brew_env"
+				break
+			fi
+		done
+	fi
+
+	if ! command -v brew &> /dev/null; then
+		echo >&2 "bootstrap.sh: Homebrew is required; install it from https://brew.sh, then run this again."
+		exit 1
+	fi
+fi
+
 mise_bin="$HOME/bin/mise"
 
 if [[ ! -x $mise_bin ]]; then
