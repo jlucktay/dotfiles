@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+mise_bin=$(command -v mise || true)
+
+if [[ -z $mise_bin ]]; then
+	curl --fail --location --silent --show-error https://mise.run | sh
+	mise_bin="${MISE_INSTALL_PATH:-$HOME/.local/bin/mise}"
+fi
+
 if ! command -v chezmoi &> /dev/null; then
 	curl --fail --location --silent https://raw.githubusercontent.com/twpayne/chezmoi/master/assets/scripts/install.sh \
 		| BINDIR="$HOME/bin" sh
@@ -21,4 +28,4 @@ if [[ ${CHEZMOI_PURGE:-0} == 1 ]]; then
 	chezmoi_args+=(--purge)
 fi
 
-chezmoi "${chezmoi_args[@]}"
+"$mise_bin" exec aqua:pre-commit/pre-commit@latest -- chezmoi "${chezmoi_args[@]}"
