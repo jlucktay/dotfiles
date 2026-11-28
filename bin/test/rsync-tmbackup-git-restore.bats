@@ -1,3 +1,4 @@
+# shellcheck disable=SC2312
 load "test_helper/bats-assert/load"
 load "test_helper/bats-file/load"
 load "test_helper/bats-mock/load"
@@ -96,7 +97,7 @@ load "test_helper/bats-support/load"
 
 	# Assert
 	assert_success
-	assert [ "$(echo "$output" | grep --count '^')" -ge 3 ]
+	assert [ "${#lines[@]}" -ge 3 ]
 	assert_output --partial "Discovering repos under '$test_temp_dir/mnt/backup/git'... found 6 of which 3 will be restored."
 	assert_output --partial "Found:  $test_temp_dir/mnt/backup/git/host/user/repo-1/.git"
 	assert_output --partial "Found:  $test_temp_dir/mnt/backup/git/host/user/repo-2/.git"
@@ -112,7 +113,7 @@ load "test_helper/bats-support/load"
 
 	# Assert
 	assert_success
-	assert [ "$(echo "$output" | grep --count '^')" -ge 3 ]
+	assert [ "${#lines[@]}" -ge 3 ]
 	assert_equal "$(mock_get_call_num "$mock_mkdir")" 3
 	assert_equal "$(mock_get_call_args "$mock_mkdir" 1)" "-pv $HOME/git/host/user/repo-1"
 	assert_equal "$(mock_get_call_args "$mock_mkdir" 2)" "-pv $HOME/git/host/user/repo-2"
@@ -131,7 +132,7 @@ load "test_helper/bats-support/load"
 
 	# Assert
 	assert_success
-	assert [ "$(echo "$output" | grep --count '^')" -ge 3 ]
+	assert [ "${#lines[@]}" -ge 3 ]
 	assert_equal "$(mock_get_call_num "$mock_rsync")" 3
 	assert_regex "$(mock_get_call_args "$mock_rsync" 1)" \
 		"^.* $test_temp_dir/mnt/backup/git/host/user/repo-1/ $HOME/git/host/user/repo-1$"
