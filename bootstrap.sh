@@ -8,13 +8,6 @@ if [[ -z $mise_bin ]]; then
 	mise_bin="${MISE_INSTALL_PATH:-$HOME/.local/bin/mise}"
 fi
 
-if ! command -v chezmoi &> /dev/null; then
-	curl --fail --location --silent https://raw.githubusercontent.com/twpayne/chezmoi/master/assets/scripts/install.sh \
-		| BINDIR="$HOME/bin" sh
-	sudo mkdir -p /usr/local/bin
-	sudo mv "$HOME"/bin/chezmoi /usr/local/bin/chezmoi
-fi
-
 chezmoi_args=(
 	init
 	jlucktay
@@ -28,4 +21,4 @@ if [[ ${CHEZMOI_PURGE:-0} == 1 ]]; then
 	chezmoi_args+=(--purge)
 fi
 
-"$mise_bin" exec aqua:pre-commit/pre-commit@latest -- chezmoi "${chezmoi_args[@]}"
+MISE_MINIMUM_RELEASE_AGE=7d "$mise_bin" exec github:twpayne/chezmoi@latest aqua:pre-commit/pre-commit@latest -- chezmoi "${chezmoi_args[@]}"
