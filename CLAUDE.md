@@ -6,9 +6,9 @@ A [chezmoi](https://www.chezmoi.io/) source directory. This file guides work ins
 
 - Change files here and ship them with the steps in [Applying a change](#applying-a-change). A file edited under `$HOME` is overwritten by the next `chezmoi apply`.
 - Agent instructions: the machine-wide ones live in `dot_config/literal__agents/AGENTS.md` and its `rules/` directory, deployed to `~/.config/_agents/`. `~/.claude/CLAUDE.md`, `~/.claude/rules` and the matching links under `~/.gemini/` are symlinks to that deployed copy, so an edit through any of them is still a target edit. Other symlinked targets work the same way, except `~/.config/chezmoi/chezmoi.json`, which points into this repo at `chezmoi-config.json`.
-- Source names carry attributes: `dot_` becomes a leading `.`, `private_` sets owner-only permissions, `executable_` sets the execute bit, `symlink_` makes a symlink whose target is the file's content, `literal_` stops attribute parsing (`literal__agents` becomes `_agents`), and a `.tmpl` suffix renders the file as a Go template.
+- `literal_` stops attribute parsing in a source name (`literal__agents` becomes `_agents`), and `symlink_` makes a symlink whose target is the file's content, rendered first when the name ends in `.tmpl`. `run_` scripts are covered in step 3 of [Applying a change](#applying-a-change).
 - `.chezmoiignore` and `.chezmoiremove` match target paths, not source paths. Every ignore file here is a `.chezmoiignore.tmpl`, and a nested one matches paths relative to its own directory's target: `test/` in `bin/.chezmoiignore.tmpl` means `~/bin/test/`.
-- `.chezmoiignore` wins over `.chezmoiremove`: a target listed in both is left in place, so never ignore a target that is meant to be removed.
+- `.chezmoiignore` wins over `.chezmoiremove`: a target listed in both is left in place, so a target to remove goes in `.chezmoiremove` alone.
 
 ## Machine pivots
 
@@ -30,10 +30,10 @@ From a git worktree of this repo, pass `--source=<worktree>` to each `chezmoi` c
 
 1. Check each edited file on its own:
    - Template: render it with `chezmoi execute-template < <file>.tmpl`. Pipe a JSON render through `jq .` to catch comma mistakes around conditional blocks. The `.chezmoiexternal.jsonc.tmpl` files render JSONC, whose comments and trailing commas chezmoi accepts, so check those with `chezmoi managed --include=externals`, which parses them the way apply does.
-   - Shell script: it must pass the shellcheck settings in `.pre-commit-config.yaml`.
+   - Shell script: run `pre-commit run shellcheck --files <file>`, which applies the settings in `.pre-commit-config.yaml`. The hook reports a `.tmpl` script as Skipped and still exits 0, so render that one with `chezmoi execute-template` and pipe it to `shellcheck -` with the hook's `args`. `lint-bash.sh` lints too, but it also runs `shfmt --write` and `shellharden --replace` on every script it finds, rewriting them in place, so review its changes before committing them.
 2. Run `chezmoi diff <target>…`, naming every target the change touches. The step is done when the diff shows exactly those targets, each with only the intended change. Naming targets keeps the render to those files. A template that calls `onepasswordRead` raises the 1Password unlock whenever it renders, so a bare `chezmoi diff` raises it on every run; when a named target reads 1Password, say so before running.
-3. Run `chezmoi apply <target>…` with the same targets.
+3. Run `chezmoi apply <target>…` with the same targets. Scripts are targets too, listed by `chezmoi managed --include=scripts`: a `run_` or `run_once_` script runs only when its target, such as `~/200.eternal_history.sh`, is named. A scoped apply therefore leaves out the every-apply scripts, which read 1Password and refresh the package lists under `lists/`; naming one runs it, so say so before running.
 
 ## Portability
 
-- Committed scripts must not call `g`-prefixed GNU tools such as `gsed` or `gls`; those exist only on one macOS machine.
+- Committed scripts call tools by their portable names, such as `sed` and `ls`. The `g`-prefixed GNU builds come from the `coreutils`, `gawk` and `gnu-sed` packages in `Brewfile`, so they exist only on a Mac where those are installed; on Linux the plain names are already GNU.
