@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mise_bin=$(command -v mise || true)
+mise_bin="$HOME/bin/mise"
 
-if [[ -z $mise_bin ]]; then
-	curl --fail --location --silent --show-error https://mise.run | sh
-	mise_bin="${MISE_INSTALL_PATH:-$HOME/.local/bin/mise}"
+if [[ ! -x $mise_bin ]]; then
+	curl --fail --location --silent --show-error https://mise.run | MISE_INSTALL_PATH="$mise_bin" sh
 fi
 
 chezmoi_args=(
