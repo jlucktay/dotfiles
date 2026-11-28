@@ -26,5 +26,5 @@ There is no `gfind`, `gxargs`, `ggrep`, `gtar`, `gmake` or `gdiff` — the `find
 ## Portability boundary
 
 - Code changes committed to any communal repo must not refer to any `g`-prefixed tools.
-- Only ever seek out `g`-prefixed tools on this physical machine.
+- Only ever seek out `g`-prefixed tools on a local Mac where Homebrew's `coreutils`, `gawk` and `gnu-sed` formulae are installed, as the dotfiles `Brewfile` does.
 - Any virtualisation or remote-system-access layer will automatically void this rule.
