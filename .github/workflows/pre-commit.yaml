@@ -17,4 +17,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: pipx run pre-commit==4.7.0 run --all-files --show-diff-on-failure
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - run: mise exec github:twpayne/chezmoi@latest aqua:koalaman/shellcheck@0.11.0 -- pipx run pre-commit==4.7.0 run --all-files --show-diff-on-failure
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MISE_MINIMUM_RELEASE_AGE: 7d

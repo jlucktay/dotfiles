@@ -12,7 +12,7 @@ repos:
     rev: v0.11.0
     hooks:
       - id: shellcheck
-        args:
+        args: &shellcheck-args
           - '--enable=all'
           - '--exclude=SC2250'
           - '--external-sources'
@@ -26,3 +26,15 @@ repos:
             bin/lib/300\.shflags\.v1\.3\.0\.sh|
             posh-git-prompt\.sh
           )$
+
+  - repo: local
+    hooks:
+      - id: shellcheck-templates
+        name: ShellCheck (rendered chezmoi templates)
+        entry: ./shellcheck-templates.sh
+        language: unsupported_script
+        files: \.sh\.tmpl$
+        args: *shellcheck-args
+        stages:
+          - pre-commit
+          - pre-push
