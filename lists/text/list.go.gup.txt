@@ -1,5 +1,5 @@
       cineworld: go.jlucktay.dev/golang-workbench/cineworld@v0.6.0
-cloud-sql-proxy: github.com/GoogleCloudPlatform/cloud-sql-proxy/v2@v2.28.0
+cloud-sql-proxy: github.com/GoogleCloudPlatform/cloud-sql-proxy/v2@v2.28.1
  dd-slo-emitter: go.jlucktay.dev/golang-workbench/dd-slo-emitter@v0.1.1
         diffyml: github.com/szhekpisov/diffyml@v1.8.3
             dtm: go.jlucktay.dev/golang-workbench/dtm@v0.2.2

@@ -17,7 +17,7 @@ starship v1.27.0:
     starship
 tokei v15.0.0:
     tokei
-usage-cli v7.4.0:
+usage-cli v7.4.1:
     usage
 worker-build v0.9.0:
     worker-build
