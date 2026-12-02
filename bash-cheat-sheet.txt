@@ -1,8 +1,5 @@
 Don't forget about `shellharden`, `git bisect`, and `git worktree`!
 
-Cross-compile Go for all available platforms and architectures (in a tweet sized command):
-    go tool dist list | awk -F'/' '{ system("GOOS="$1" GOARCH="$2" go build your/package/name") }'
-
 In Task, dependencies run _before_ preconditions:
 https://github.com/go-task/task/blob/9ecc8fc878876a8602d2e8ed277ea5ff541ce538/task.go#L195-L209
 
@@ -13,9 +10,6 @@ Partial pull:                          Partial push:
 - git merge <target>                   - src e.g. HEAD~3, a1b2c3
                                        - dst == branch name
 
-K8s flow: (https://makandracards.com/makandra/527-squash-several-git-commits-into-a-single-commit)
-    git remote add upstream https://github.com/kubernetes/kubernetes.git && git remote set-url --push upstream no_push
-    git checkout golint_pkg/auth/authorizer/abac && git rebase -i main
-    git push -f
-
 Nano: toggle line comment with Ctrl+Option+Shift+3
+
+Claude Code: Ctrl+O for transcript mode, then `{` and `}` to jump to the previous or next prompt
