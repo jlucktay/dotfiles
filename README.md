@@ -19,6 +19,12 @@
     chezmoi apply
     ```
 
+1. Seed the bash history from every other machine's archive. The script reads the age private key from 1Password, merges each archive with the history already on this machine into `~/.bash_eternal_history`, and keeps the previous file as `~/.bash_eternal_history.bak`. A new terminal then picks up the merged history:
+
+    ``` shell
+    "$(chezmoi source-path)/coalesce-eternal-history.sh"
+    ```
+
 ### Reminders
 
 On macOS, after installing a modern version of Bash (probably with Homebrew) don't forget to (re)set the default shell, so that desktop/UI apps inherit all the things from the Bash profile.
