@@ -8,10 +8,14 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
 
-  - repo: https://github.com/koalaman/shellcheck-precommit
-    rev: v0.11.0
+  - repo: local
     hooks:
       - id: shellcheck
+        name: ShellCheck v0.11.0
+        entry: mise exec aqua:koalaman/shellcheck@0.11.0 -- shellcheck
+        language: unsupported
+        types:
+          - shell
         args: &shellcheck-args
           - '--enable=all'
           - '--exclude=SC2250'
@@ -27,8 +31,6 @@ repos:
             posh-git-prompt\.sh
           )$
 
-  - repo: local
-    hooks:
       - id: shellcheck-templates
         name: ShellCheck (rendered chezmoi templates)
         entry: ./shellcheck-templates.sh
