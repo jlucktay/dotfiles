@@ -36,6 +36,10 @@ From a git worktree of this repo, pass `--source=<worktree>` to each `chezmoi` c
 
    Inside a `run_` script, `$CHEZMOI_SOURCE_DIR` names the source being applied and follows `--source`. A nested `chezmoi data` reads the configured source directory and ignores `--source`, so a script that takes `.chezmoi.sourceDir` from it reads from or writes to the main checkout during an apply from a worktree. Read `$CHEZMOI_SOURCE_DIR` first, and fall back to `.chezmoi.sourceDir` from `chezmoi data` only for a script run by hand.
 
+## Landing a change
+
+Agents land changes on `main` only through a squash-merged pull request from a worktree branch, never by a direct push. [ADR 0002](docs/adr/0002-land-changes-through-squash-merged-pull-requests.md) records why, and the ruleset that enforces it.
+
 ## Portability
 
 - Committed scripts call tools by their portable names, such as `sed` and `ls`. The `g`-prefixed GNU builds come from the `coreutils`, `gawk` and `gnu-sed` packages in `Brewfile`, so they exist only on a Mac where those are installed; on Linux the plain names are already GNU.
