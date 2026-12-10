@@ -44,7 +44,8 @@ age_recipient=$(op read "op://Personal/bash-eternal - age-keygen/Public key" --a
 mkdir -p "$archive_destination"
 
 # Tar, GZip, and encrypt (with age) the eternal history file
-tar --create --verbose --gzip --options='compression-level=9' --directory="$HOME" .bash_eternal_history \
+tar --create --verbose --directory="$HOME" .bash_eternal_history \
+	| gzip --best \
 	| age --recipient "$age_recipient" > "$archive_destination/$machine_key.tar.gz.age"
 
-# Merge every machine's archive back into one history with coalesce-eternal-history.sh in the source directory.
+# Coalesce every history archive back into one eternal history with coalesce-eternal-history.sh in the source directory.
