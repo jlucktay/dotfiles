@@ -6,6 +6,7 @@ readonly unit_separator=$'\037'
 # One line per history entry: "<epoch><TAB><command>", with a multi-line command's newlines folded into the unit separator.
 function to_records() {
 	LC_ALL=C awk -v us="$unit_separator" '
+		FNR == 1 && n { print ts "\t" cmd; cmd = ""; started = 0; n = 0 }
 		/^#[0-9]+$/ { if (n) print ts "\t" cmd; ts = substr($0, 2); cmd = ""; started = 0; n = 1; next }
 		{ if (!n) { ts = 0; n = 1 } cmd = started ? cmd us $0 : $0; started = 1 }
 		END { if (n) print ts "\t" cmd }

@@ -65,6 +65,29 @@ teardown() {
 		'pwd')"
 }
 
+@test "lines before a later file's first timestamp stay a separate entry" {
+	printf '%s\n' \
+		'#1700000100' \
+		'ls' \
+		> "$test_temp_dir/work"
+	printf '%s\n' \
+		'echo untimed' \
+		'#1700000200' \
+		'pwd' \
+		> "$test_temp_dir/personal"
+
+	run coalesce_histories "$test_temp_dir/work" "$test_temp_dir/personal"
+
+	assert_success
+	assert_output "$(printf '%s\n' \
+		'#0' \
+		'echo untimed' \
+		'#1700000100' \
+		'ls' \
+		'#1700000200' \
+		'pwd')"
+}
+
 @test "a command run on several machines keeps only its latest run" {
 	printf '%s\n' \
 		'#1700000100' \
