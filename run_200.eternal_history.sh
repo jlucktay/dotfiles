@@ -36,8 +36,21 @@ if ! command -v op &> /dev/null; then
 	exit 1
 fi
 
-chezmoi_source=$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')
-machine_key=$(chezmoi data | jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase')
+if ! chezmoi_data=$(chezmoi data); then
+	echo >&2 "$script_name: couldn't run 'chezmoi data'"
+	exit 1
+fi
+
+if ! chezmoi_source=$(jq --exit-status --raw-output '.chezmoi.sourceDir' <<< "$chezmoi_data"); then
+	echo >&2 "$script_name: couldn't fetch source directory from 'chezmoi data'"
+	exit 1
+fi
+
+if ! machine_key=$(jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase' <<< "$chezmoi_data"); then
+	echo >&2 "$script_name: couldn't fetch hostname from 'chezmoi data'"
+	exit 1
+fi
+
 archive_destination="$chezmoi_source/bash_eternal_history"
 age_recipient=$(op read "op://Personal/bash-eternal - age-keygen/Public key" --account=my.1password.com)
 
@@ -47,5 +60,3 @@ mkdir -p "$archive_destination"
 tar --create --verbose --directory="$HOME" .bash_eternal_history \
 	| gzip --best \
 	| age --recipient "$age_recipient" > "$archive_destination/$machine_key.tar.gz.age"
-
-# Coalesce every history archive back into one eternal history with coalesce-eternal-history.sh in the source directory.

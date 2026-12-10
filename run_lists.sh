@@ -9,12 +9,17 @@ shopt -s inherit_errexit 2> /dev/null || true
 # https://stackoverflow.com/a/61345169/380599
 script_name=$(basename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
 
-if ! chezmoi_source="$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')"; then
+if ! chezmoi_data="$(chezmoi data)"; then
+	echo "$script_name: couldn't run 'chezmoi data'"
+	exit 1
+fi
+
+if ! chezmoi_source="$(jq --exit-status --raw-output '.chezmoi.sourceDir' <<< "$chezmoi_data")"; then
 	echo "$script_name: couldn't fetch source directory from 'chezmoi data'"
 	exit 1
 fi
 
-if ! machine_key="$(chezmoi data | jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase')"; then
+if ! machine_key="$(jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase' <<< "$chezmoi_data")"; then
 	echo "$script_name: couldn't fetch hostname from 'chezmoi data'"
 	exit 1
 fi
