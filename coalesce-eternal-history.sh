@@ -48,12 +48,13 @@ function coalesce_histories() {
 }
 
 function main() {
-	local script_name script_dir target identity work_dir archive name staged entries
+	local script_name script_dir target target_dir identity work_dir archive name history_file staged snapshot_bytes entries
 	local -a archives=() inputs=()
 
 	script_name=$(basename "${BASH_SOURCE[0]}")
 	script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 	target=${1:-$HOME/.bash_eternal_history}
+	target_dir=$(dirname "$target")
 
 	for tool in age op tar; do
 		if ! command -v "$tool" &> /dev/null; then
@@ -61,6 +62,11 @@ function main() {
 			return 1
 		fi
 	done
+
+	if [[ ! -d $target_dir ]]; then
+		echo >&2 "$script_name: the target's directory '$target_dir' doesn't exist"
+		return 1
+	fi
 
 	shopt -s nullglob
 	archives=("$script_dir"/bash_eternal_history/*.tar.gz.age)
@@ -79,22 +85,38 @@ function main() {
 
 	for archive in "${archives[@]}"; do
 		name=$(basename "$archive" .tar.gz.age)
+		mkdir "$work_dir/$name"
 		age --decrypt --identity <(printf '%s\n' "$identity") "$archive" \
-			| tar --extract --gzip --to-stdout > "$work_dir/$name"
-		inputs+=("$work_dir/$name")
+			| tar --extract --gzip --directory="$work_dir/$name"
+
+		history_file=$(find "$work_dir/$name" -type f -name .bash_eternal_history)
+		if [[ -z $history_file || $history_file == *$'\n'* ]]; then
+			echo >&2 "$script_name: '$archive' doesn't hold exactly one .bash_eternal_history"
+			return 1
+		fi
+
+		inputs+=("$history_file")
 		echo >&2 "$script_name: decrypted '$name'"
 	done
 
-	if [[ -f $target ]]; then
-		inputs+=("$target")
-	fi
-
 	staged=$(mktemp "$target.XXXXXX")
-	coalesce_histories "${inputs[@]}" > "$staged"
+	# shellcheck disable=SC2064
+	trap "rm -rf $(printf '%q ' "$work_dir" "$staged")" EXIT
 
+	snapshot_bytes=''
 	if [[ -f $target ]]; then
 		cp -p "$target" "$target.bak"
+		cp -p "$target.bak" "$staged"
+		snapshot_bytes=$(wc -c < "$target.bak")
+		inputs+=("$target.bak")
 		echo >&2 "$script_name: kept the previous history as '$target.bak'"
+	fi
+
+	coalesce_histories "${inputs[@]}" > "$staged"
+
+	if [[ -n $snapshot_bytes ]]; then
+		# Carry over whatever running shells appended to the target while coalescing.
+		tail -c +"$((snapshot_bytes + 1))" "$target" >> "$staged"
 	fi
 
 	mv -f "$staged" "$target"
