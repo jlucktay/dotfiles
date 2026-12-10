@@ -26,6 +26,12 @@
     "$(chezmoi source-path)/coalesce-eternal-history.sh"
     ```
 
+1. Add the `direct` remote, the owner's path for pushing quick fixes and chores straight to `main`. It goes through the `github.com-dotfiles-direct` SSH host, which authenticates with the repository's write deploy key from 1Password, so each push raises a 1Password approval. Everything else, including every agent's change, lands through a squash-merged pull request, as [ADR 0002](docs/adr/0002-land-changes-through-squash-merged-pull-requests.md) records:
+
+    ``` shell
+    git -C "$(chezmoi source-path)" remote add direct git@github.com-dotfiles-direct:jlucktay/dotfiles.git
+    ```
+
 ### Reminders
 
 On macOS, after installing a modern version of Bash (probably with Homebrew) don't forget to (re)set the default shell, so that desktop/UI apps inherit all the things from the Bash profile.
