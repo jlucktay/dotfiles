@@ -51,7 +51,7 @@ display_time = true
 cleanup = true
 
 # Skip sending a notification at the end of a run
-skip_notify = true
+notify_end = "never"
 
 [brew]
 autoremove = true
