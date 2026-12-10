@@ -1,0 +1,3 @@
+# Coalesce history across work and personal machines
+
+Coalescing merges every machine's history archive, work and personal alike, rather than filtering on the `ovo-` hostname pivot that splits accounts and credentials everywhere else in this repo. The archives already sit side by side in the source directory, encrypted to one age recipient, so a filter would only change which live history a seeded machine starts with, at the cost of a second pool of commands to search. The consequence is one-way: once work commands seed a personal machine's eternal history, including any secret typed on a command line, they can't be withdrawn from it.

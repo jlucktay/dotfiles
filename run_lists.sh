@@ -9,8 +9,22 @@ shopt -s inherit_errexit 2> /dev/null || true
 # https://stackoverflow.com/a/61345169/380599
 script_name=$(basename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
 
-if ! chezmoi_source="$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')"; then
-	echo "$script_name: couldn't fetch source directory from 'chezmoi data'"
+if ! chezmoi_data="$(chezmoi data)"; then
+	echo >&2 "$script_name: couldn't run 'chezmoi data'"
+	exit 1
+fi
+
+chezmoi_source=${CHEZMOI_SOURCE_DIR:-}
+if [[ -z $chezmoi_source ]] && ! chezmoi_source="$(jq --exit-status --raw-output '.chezmoi.sourceDir' <<< "$chezmoi_data")"; then
+	echo >&2 "$script_name: couldn't fetch source directory from 'chezmoi data'"
+	exit 1
+fi
+
+# shellcheck source=lib/machine-outputs.sh
+source "$chezmoi_source/lib/machine-outputs.sh"
+
+if ! machine_key="$(jq --exit-status --raw-output "$machine_key_filter" <<< "$chezmoi_data")"; then
+	echo >&2 "$script_name: couldn't work out the machine key from 'chezmoi data'"
 	exit 1
 fi
 
@@ -42,8 +56,8 @@ function process_list() {
 	fi
 
 	# Make sure the list directory structure and the file itself all exist.
-	list_file_path="$chezmoi_source/lists/text/list.$2.txt"
-	mkdir -p "$(basename "$list_file_path")"
+	list_file_path="$chezmoi_source/lists/text/$machine_key/list.$2.txt"
+	mkdir -p "$(dirname "$list_file_path")"
 	touch "$list_file_path"
 
 	if [[ -n ${3-} ]]; then

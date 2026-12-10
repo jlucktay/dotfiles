@@ -36,17 +36,31 @@ if ! command -v op &> /dev/null; then
 	exit 1
 fi
 
-archive_destination=$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')
-age_recipient=$(op read "op://Personal/bash-eternal - age-keygen/Public key" --account=my.1password.com)
+if ! chezmoi_data=$(chezmoi data); then
+	echo >&2 "$script_name: couldn't run 'chezmoi data'"
+	exit 1
+fi
+
+chezmoi_source=${CHEZMOI_SOURCE_DIR:-}
+if [[ -z $chezmoi_source ]] && ! chezmoi_source=$(jq --exit-status --raw-output '.chezmoi.sourceDir' <<< "$chezmoi_data"); then
+	echo >&2 "$script_name: couldn't fetch source directory from 'chezmoi data'"
+	exit 1
+fi
+
+# shellcheck source=lib/machine-outputs.sh
+source "$chezmoi_source/lib/machine-outputs.sh"
+
+if ! machine_key=$(jq --exit-status --raw-output "$machine_key_filter" <<< "$chezmoi_data"); then
+	echo >&2 "$script_name: couldn't work out the machine key from 'chezmoi data'"
+	exit 1
+fi
+
+archive_destination="$chezmoi_source/bash_eternal_history"
+age_recipient=$(op read "$history_age_item/Public key" --account="$onepassword_account")
+
+mkdir -p "$archive_destination"
 
 # Tar, GZip, and encrypt (with age) the eternal history file
-tar -cvz --options='compression-level=9' "$HOME/.bash_eternal_history" \
-	| age --recipient "$age_recipient" > "$archive_destination/bash_eternal_history.tar.gz.age"
-
-### To restore this file:
-# AGE_KEY=$(gmktemp)
-# op read "op://Private/npeylxznmvprgbfm7mnqa3jkgi/Private key" --account=my.1password.com > "$AGE_KEY"
-# cd "$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')"
-# age --decrypt --identity "$AGE_KEY" --output bash_eternal_history.tar.gz bash_eternal_history.tar.gz.age
-# rm --force "$AGE_KEY"
-# tar zxvf bash_eternal_history.tar.gz
+tar --create --verbose --directory="$HOME" .bash_eternal_history \
+	| gzip --best \
+	| age --recipient "$age_recipient" > "$archive_destination/$machine_key.tar.gz.age"
