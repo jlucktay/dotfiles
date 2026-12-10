@@ -88,6 +88,38 @@ teardown() {
 		'pwd')"
 }
 
+@test "multi-line commands are compared whole" {
+	printf '%s\n' \
+		'#1700000100' \
+		'for f in a b; do' \
+		'  echo one' \
+		'done' \
+		'#1700000200' \
+		'for f in a b; do' \
+		'  echo two' \
+		'done' \
+		> "$test_temp_dir/work"
+	printf '%s\n' \
+		'#1700000300' \
+		'for f in a b; do' \
+		'  echo one' \
+		'done' \
+		> "$test_temp_dir/personal"
+
+	run coalesce_histories "$test_temp_dir/work" "$test_temp_dir/personal"
+
+	assert_success
+	assert_output "$(printf '%s\n' \
+		'#1700000200' \
+		'for f in a b; do' \
+		'  echo two' \
+		'done' \
+		'#1700000300' \
+		'for f in a b; do' \
+		'  echo one' \
+		'done')"
+}
+
 @test "a command run on several machines keeps only its latest run" {
 	printf '%s\n' \
 		'#1700000100' \
