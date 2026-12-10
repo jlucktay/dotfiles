@@ -19,9 +19,10 @@
     chezmoi apply
     ```
 
-1. Seed this machine's eternal history from every history archive in the source directory, including this machine's own if it already has one. The script reads the age private key from 1Password, coalesces each archive with the eternal history already on this machine into `~/.bash_eternal_history`, keeping only the latest run of each command, and keeps the previous file as `~/.bash_eternal_history.bak`. A new terminal then picks up the coalesced history:
+1. Seed this machine's eternal history from every history archive in the source directory. The second apply already archived this machine's new history, so first restore the committed archives: on a machine rebuilt under the same hostname, that brings back the archive of its earlier history, and otherwise it only discards a copy of what `~/.bash_eternal_history` already holds. The script then reads the age private key from 1Password, coalesces each archive with the eternal history already on this machine into `~/.bash_eternal_history`, keeping only the latest run of each command, and keeps the previous file as `~/.bash_eternal_history.bak`. A new terminal then picks up the coalesced history:
 
     ``` shell
+    git -C "$(chezmoi source-path)" restore --source=HEAD --worktree -- bash_eternal_history/
     "$(chezmoi source-path)/coalesce-eternal-history.sh"
     ```
 
