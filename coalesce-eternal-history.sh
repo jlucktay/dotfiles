@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-set -euo pipefail
 
 readonly unit_separator=$'\037'
 
@@ -48,7 +47,7 @@ function coalesce_histories() {
 }
 
 function main() {
-	local script_name script_dir target target_dir identity work_dir archive name history_file staged snapshot_bytes entries
+	local script_name script_dir target target_dir tool identity work_dir archive name history_file staged snapshot_bytes entries
 	local -a archives=() inputs=()
 
 	script_name=$(basename "${BASH_SOURCE[0]}")
@@ -125,5 +124,7 @@ function main() {
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	set -euo pipefail
+	shopt -s inherit_errexit 2> /dev/null || true
 	main "$@"
 fi
