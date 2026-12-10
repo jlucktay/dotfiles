@@ -67,6 +67,11 @@ function main() {
 		return 1
 	fi
 
+	if [[ -L $target ]]; then
+		echo >&2 "$script_name: '$target' is a symlink; pass the path of the file it points to instead"
+		return 1
+	fi
+
 	shopt -s nullglob
 	archives=("$script_dir"/bash_eternal_history/*.tar.gz.age)
 	shopt -u nullglob
@@ -121,7 +126,7 @@ function main() {
 	fi
 
 	mv -f "$staged" "$target"
-	entries=$(grep --count --extended-regexp '^#[0-9]+$' "$target")
+	entries=$(grep --count --extended-regexp '^#[0-9]+$' "$target" || true)
 	echo >&2 "$script_name: wrote $entries entries to '$target'"
 }
 
