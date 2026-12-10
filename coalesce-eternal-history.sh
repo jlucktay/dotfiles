@@ -76,7 +76,9 @@ function main() {
 		return 1
 	fi
 
-	identity=$(op read "op://Personal/bash-eternal - age-keygen/Private key" --account=my.1password.com)
+	# shellcheck source=lib/machine-outputs.sh
+	source "$script_dir/lib/machine-outputs.sh"
+	identity=$(op read "$history_age_item/Private key" --account="$onepassword_account")
 
 	work_dir=$(mktemp -d)
 	# shellcheck disable=SC2064

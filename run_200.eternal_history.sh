@@ -46,13 +46,16 @@ if ! chezmoi_source=$(jq --exit-status --raw-output '.chezmoi.sourceDir' <<< "$c
 	exit 1
 fi
 
-if ! machine_key=$(jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase' <<< "$chezmoi_data"); then
+# shellcheck source=lib/machine-outputs.sh
+source "$chezmoi_source/lib/machine-outputs.sh"
+
+if ! machine_key=$(jq --exit-status --raw-output "$machine_key_filter" <<< "$chezmoi_data"); then
 	echo >&2 "$script_name: couldn't fetch hostname from 'chezmoi data'"
 	exit 1
 fi
 
 archive_destination="$chezmoi_source/bash_eternal_history"
-age_recipient=$(op read "op://Personal/bash-eternal - age-keygen/Public key" --account=my.1password.com)
+age_recipient=$(op read "$history_age_item/Public key" --account="$onepassword_account")
 
 mkdir -p "$archive_destination"
 
