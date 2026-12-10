@@ -7,6 +7,20 @@ Host github.com
   IdentityFile {{ .chezmoi.homeDir }}/.ssh/id_ed25519_github
 
 {{ end -}}
+# Owner-only direct push to jlucktay/dotfiles main, through a write deploy key held in 1Password
+Host github.com-dotfiles-direct
+  HostName github.com
+  User git
+{{- if eq .chezmoi.os "darwin" }}
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+{{- else }}
+  IdentityAgent ~/.1password/agent.sock
+{{- end }}
+  IdentityFile {{ .chezmoi.homeDir }}/.ssh/github.com-dotfiles-direct.pub
+  IdentitiesOnly yes
+  ControlMaster no
+  ConnectTimeout 5
+
 Host homeassistant.local
   User root
 
@@ -35,7 +49,7 @@ Host danjump
   VerifyHostKeyDNS no
 
 # This is the wildcard/apply-to-everything section
-Host *
+Host * !github.com-dotfiles-direct
   AddKeysToAgent yes
   ConnectTimeout 5
   ControlMaster auto
