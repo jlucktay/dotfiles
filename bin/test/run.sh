@@ -3,7 +3,16 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")" &> /dev/null && pwd)"
 
-bats \
-	--jobs 8 \
-	--print-output-on-failure \
-	"$script_dir"
+# A leading '-' in 'git submodule status' marks a submodule that was never initialised.
+if git -C "$script_dir" submodule status -- test_helper | grep --quiet '^-'; then
+	git -C "$script_dir" submodule update --init -- test_helper
+fi
+
+bats_args=(--print-output-on-failure)
+
+# Without GNU parallel, 'bats --jobs' runs no tests at all.
+if parallel --version 2> /dev/null | grep --quiet '^GNU parallel'; then
+	bats_args+=(--jobs 8)
+fi
+
+bats "${bats_args[@]}" "$script_dir"
