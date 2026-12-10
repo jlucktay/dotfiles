@@ -19,7 +19,7 @@
     chezmoi apply
     ```
 
-1. Seed the bash history from every other machine's archive. The script reads the age private key from 1Password, merges each archive with the history already on this machine into `~/.bash_eternal_history`, and keeps the previous file as `~/.bash_eternal_history.bak`. A new terminal then picks up the merged history:
+1. Seed this machine's eternal history from every history archive in the source directory, including this machine's own if it already has one. The script reads the age private key from 1Password, coalesces each archive with the eternal history already on this machine into `~/.bash_eternal_history`, keeping only the latest run of each command, and keeps the previous file as `~/.bash_eternal_history.bak`. A new terminal then picks up the coalesced history:
 
     ``` shell
     "$(chezmoi source-path)/coalesce-eternal-history.sh"
