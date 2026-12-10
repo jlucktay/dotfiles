@@ -41,7 +41,8 @@ if ! chezmoi_data=$(chezmoi data); then
 	exit 1
 fi
 
-if ! chezmoi_source=$(jq --exit-status --raw-output '.chezmoi.sourceDir' <<< "$chezmoi_data"); then
+chezmoi_source=${CHEZMOI_SOURCE_DIR:-}
+if [[ -z $chezmoi_source ]] && ! chezmoi_source=$(jq --exit-status --raw-output '.chezmoi.sourceDir' <<< "$chezmoi_data"); then
 	echo >&2 "$script_name: couldn't fetch source directory from 'chezmoi data'"
 	exit 1
 fi
@@ -50,7 +51,7 @@ fi
 source "$chezmoi_source/lib/machine-outputs.sh"
 
 if ! machine_key=$(jq --exit-status --raw-output "$machine_key_filter" <<< "$chezmoi_data"); then
-	echo >&2 "$script_name: couldn't fetch hostname from 'chezmoi data'"
+	echo >&2 "$script_name: couldn't work out the machine key from 'chezmoi data'"
 	exit 1
 fi
 
