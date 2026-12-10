@@ -1,2 +1,6 @@
 # Raw data to import
 /aws-sso.*.csv
+
+# Claude Code worktrees and per-user settings
+/.claude/worktrees/
+/.claude/settings.local.json
