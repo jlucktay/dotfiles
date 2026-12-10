@@ -36,17 +36,15 @@ if ! command -v op &> /dev/null; then
 	exit 1
 fi
 
-archive_destination=$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')
+chezmoi_source=$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')
+machine_key=$(chezmoi data | jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase')
+archive_destination="$chezmoi_source/bash_eternal_history"
 age_recipient=$(op read "op://Personal/bash-eternal - age-keygen/Public key" --account=my.1password.com)
 
-# Tar, GZip, and encrypt (with age) the eternal history file
-tar -cvz --options='compression-level=9' "$HOME/.bash_eternal_history" \
-	| age --recipient "$age_recipient" > "$archive_destination/bash_eternal_history.tar.gz.age"
+mkdir -p "$archive_destination"
 
-### To restore this file:
-# AGE_KEY=$(gmktemp)
-# op read "op://Private/npeylxznmvprgbfm7mnqa3jkgi/Private key" --account=my.1password.com > "$AGE_KEY"
-# cd "$(chezmoi data | jq --exit-status --raw-output '.chezmoi.sourceDir')"
-# age --decrypt --identity "$AGE_KEY" --output bash_eternal_history.tar.gz bash_eternal_history.tar.gz.age
-# rm --force "$AGE_KEY"
-# tar zxvf bash_eternal_history.tar.gz
+# Tar, GZip, and encrypt (with age) the eternal history file
+tar --create --verbose --gzip --options='compression-level=9' --directory="$HOME" .bash_eternal_history \
+	| age --recipient "$age_recipient" > "$archive_destination/$machine_key.tar.gz.age"
+
+# Merge every machine's archive back into one history with coalesce-eternal-history.sh in the source directory.

@@ -14,6 +14,11 @@ if ! chezmoi_source="$(chezmoi data | jq --exit-status --raw-output '.chezmoi.so
 	exit 1
 fi
 
+if ! machine_key="$(chezmoi data | jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase')"; then
+	echo "$script_name: couldn't fetch hostname from 'chezmoi data'"
+	exit 1
+fi
+
 function process_list() {
 	# Parameter #1 is the command to generate the list
 	# Parameter #2 is the name of the list
@@ -42,8 +47,8 @@ function process_list() {
 	fi
 
 	# Make sure the list directory structure and the file itself all exist.
-	list_file_path="$chezmoi_source/lists/text/list.$2.txt"
-	mkdir -p "$(basename "$list_file_path")"
+	list_file_path="$chezmoi_source/lists/text/$machine_key/list.$2.txt"
+	mkdir -p "$(dirname "$list_file_path")"
 	touch "$list_file_path"
 
 	if [[ -n ${3-} ]]; then
