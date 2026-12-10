@@ -43,7 +43,7 @@ function process_list() {
 
 	# Make sure the list directory structure and the file itself all exist.
 	list_file_path="$chezmoi_source/lists/text/list.$2.txt"
-	mkdir -p "$(basename list_file_path)"
+	mkdir -p "$(basename "$list_file_path")"
 	touch "$list_file_path"
 
 	if [[ -n ${3-} ]]; then
