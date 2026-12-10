@@ -47,7 +47,7 @@ function coalesce_histories() {
 }
 
 function main() {
-	local script_name script_dir target target_dir tool identity work_dir archive name history_file staged snapshot_bytes entries
+	local script_name script_dir target target_dir tool identity work_dir archive machine_key history_file staged snapshot_bytes entries
 	local -a archives=() inputs=()
 
 	script_name=$(basename "${BASH_SOURCE[0]}")
@@ -55,7 +55,7 @@ function main() {
 	target=${1:-$HOME/.bash_eternal_history}
 	target_dir=$(dirname "$target")
 
-	for tool in age op tar; do
+	for tool in age gzip op tar; do
 		if ! command -v "$tool" &> /dev/null; then
 			echo >&2 "$script_name: '$tool' is required but it's not installed"
 			return 1
@@ -87,22 +87,22 @@ function main() {
 
 	work_dir=$(mktemp -d)
 	# shellcheck disable=SC2064
-	trap "rm -rf '$work_dir'" EXIT
+	trap "rm -rf $(printf '%q ' "$work_dir")" EXIT
 
 	for archive in "${archives[@]}"; do
-		name=$(basename "$archive" .tar.gz.age)
-		mkdir "$work_dir/$name"
+		machine_key=$(basename "$archive" .tar.gz.age)
+		mkdir "$work_dir/$machine_key"
 		age --decrypt --identity <(printf '%s\n' "$identity") "$archive" \
-			| tar --extract --gzip --directory="$work_dir/$name"
+			| tar --extract --gzip --directory="$work_dir/$machine_key"
 
-		history_file=$(find "$work_dir/$name" -type f -name .bash_eternal_history)
+		history_file=$(find "$work_dir/$machine_key" -type f -name .bash_eternal_history)
 		if [[ -z $history_file || $history_file == *$'\n'* ]]; then
 			echo >&2 "$script_name: '$archive' doesn't hold exactly one .bash_eternal_history"
 			return 1
 		fi
 
 		inputs+=("$history_file")
-		echo >&2 "$script_name: decrypted '$name'"
+		echo >&2 "$script_name: decrypted '$machine_key'"
 	done
 
 	staged=$(mktemp "$target.XXXXXX")
