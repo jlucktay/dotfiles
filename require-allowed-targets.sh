@@ -15,20 +15,25 @@ allowed_targets=(
 	rsync_tmbackup_exclude.txt
 )
 
-declare -A allowed=()
+declare -A is_allowed=()
 
 for target in "${allowed_targets[@]}"; do
-	allowed[$target]=1
+	is_allowed[$target]=1
 done
 
 source_dir=$(git rev-parse --show-toplevel)
-managed=$(chezmoi --source="$source_dir" managed --include=dirs,files,symlinks --exclude=externals --path-style=relative)
+
+if ! managed=$(chezmoi --source="$source_dir" managed --include=dirs,files,symlinks --exclude=externals --path-style=relative); then
+	echo >&2 "$script_name: chezmoi could not list the targets of the source state in $source_dir"
+	exit 1
+fi
+
 mapfile -t targets <<< "$managed"
 
 declare -i status=0
 
 for target in ${targets[@]+"${targets[@]}"}; do
-	if [[ -z $target || $target == */* || $target == .* || -n ${allowed[$target]+set} ]]; then
+	if [[ -z $target || $target == */* || $target == .* || -n ${is_allowed[$target]+set} ]]; then
 		continue
 	fi
 

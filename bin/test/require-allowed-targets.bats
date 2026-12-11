@@ -14,6 +14,7 @@ setup() {
 	export HOME="$test_temp_dir/home"
 	export XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache" XDG_DATA_HOME="$HOME/.local/share" XDG_STATE_HOME="$HOME/.local/state"
 	gmkdir --parents "$HOME"
+	export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 
 	op_calls="$test_temp_dir/op-calls"
 	gmkdir --parents "$test_temp_dir/stubs"
@@ -79,7 +80,8 @@ file_with() {
 	run "$check"
 
 	assert_failure
-	assert_output --partial '.chezmoiignore.tmpl'
+	assert_line --partial '.chezmoiignore.tmpl'
+	assert_line --regexp '^require-allowed-targets\.sh: chezmoi could not list the targets of the source state in .*/source$'
 }
 
 @test "pre-commit runs the check on the whole source state, whichever file is staged" {
@@ -99,7 +101,7 @@ file_with() {
 	file_with .chezmoiignore.tmpl 'require-allowed-targets.sh' 'GLOSSARY.md'
 	file_with GLOSSARY.md '# Glossary'
 	git add .
-	git -c user.name=test -c user.email=test@example.com commit --quiet --no-verify --message='Add a glossary'
+	git commit --quiet --no-verify --message='Add a glossary'
 	git rm --quiet .chezmoiignore.tmpl
 
 	PRE_COMMIT_HOME="$pre_commit_home" run pre-commit run require-allowed-targets
@@ -146,7 +148,7 @@ file_with() {
 	git init --quiet .
 	file_with bin/executable_tool.sh 'true'
 	git add .
-	git -c user.name=test -c user.email=test@example.com commit --quiet --message='Add a tool'
+	git commit --quiet --message='Add a tool'
 	git worktree add --quiet "$worktree"
 	file_with notes.txt 'only in the main checkout'
 	file_with "$worktree/GLOSSARY.md" '# Glossary'
