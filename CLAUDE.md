@@ -42,7 +42,7 @@ Agents land changes on `main` only through a squash-merged pull request from a w
 
 ## Portability
 
-- Committed scripts call tools by their portable names, such as `sed` and `ls`. The `g`-prefixed GNU builds come from the `coreutils`, `gawk` and `gnu-sed` packages in `Brewfile`, so they exist only on a Mac where those are installed; on Linux the plain names are already GNU.
+- Committed scripts call each tool from the `coreutils`, `gawk` and `gnu-sed` packages in `Brewfile` by its GNU name, such as `gsed` and `gdate`. Every Machine is a Mac with those packages installed, where a plain name such as `sed` is the macOS build. The `require-gnu-names` pre-commit hook enforces this and holds the exemptions; [ADR 0003](docs/adr/0003-call-gnu-tools-by-their-gnu-names-and-test-on-macos.md) records why.
 
 ## Tests
 

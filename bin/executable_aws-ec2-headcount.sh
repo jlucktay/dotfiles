@@ -36,7 +36,7 @@ for ao_line in "${awsume_output[@]}"; do
 
 	for region in "${aws_regions[@]}"; do
 		jq_result="$(aws ec2 describe-instances --region "$region" --filter "Name=instance-state-name,Values=running" \
-			| jq '.Reservations[].Instances[].InstanceId' | wc -l)"
+			| jq '.Reservations[].Instances[].InstanceId' | gwc -l)"
 
 		if ((jq_result > 0)); then
 			echo "${account_line[0]},$region,$jq_result"

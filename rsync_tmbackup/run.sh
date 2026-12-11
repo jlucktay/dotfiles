@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_dir="$(cd "$(dirname "${BASH_SOURCE[-1]}")" &> /dev/null && pwd)"
+script_dirname="$(gdirname "${BASH_SOURCE[-1]}")"
+script_dir="$(cd "$script_dirname" &> /dev/null && pwd)"
 
 flags=$(rsync_tmbackup.sh --rsync-get-flags)
 flags+=" --no-devices --no-specials"

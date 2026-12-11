@@ -40,3 +40,28 @@ repos:
         stages:
           - pre-commit
           - pre-push
+
+      - id: require-gnu-names
+        name: Require GNU names (shell scripts)
+        entry: ./require-gnu-names.sh
+        language: unsupported_script
+        types:
+          - shell
+        stages:
+          - pre-commit
+          - pre-push
+        exclude: |
+          (?x)^(
+            bin/lib/300\.shflags\.v1\.3\.0\.sh|
+            bootstrap\.sh|
+            posh-git-prompt\.sh
+          )$
+
+      - id: require-gnu-names
+        name: Require GNU names (script templates)
+        entry: ./require-gnu-names.sh
+        language: unsupported_script
+        files: \.sh\.tmpl$
+        stages:
+          - pre-commit
+          - pre-push

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_dir="$(cd "$(dirname "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")" &> /dev/null && pwd)"
+script_dirname="$(gdirname "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")"
+script_dir="$(cd "$script_dirname" &> /dev/null && pwd)"
 
 # A leading '-' in 'git submodule status' marks a submodule that was never initialised.
 if git -C "$script_dir" submodule status -- test_helper | grep --quiet '^-'; then

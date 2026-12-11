@@ -7,7 +7,7 @@ shopt -s inherit_errexit 2> /dev/null || true
 
 # Bash before 4.2 (like the default one on Macs these days) doesn't support negative subscripts:
 # https://stackoverflow.com/a/61345169/380599
-script_name=$(basename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
+script_name=$(gbasename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
 
 if ! chezmoi_data="$(chezmoi data)"; then
 	echo >&2 "$script_name: couldn't run 'chezmoi data'"
@@ -34,7 +34,7 @@ function process_list() {
 	# Parameter #3 (optional) will, if set to anything, skip sorting
 
 	# Parse out the command name (from the first line (NR) only) and make sure it is available
-	cmd_name=$(awk 'NR == 1 { print $1 }' <<< "$1")
+	cmd_name=$(gawk 'NR == 1 { print $1 }' <<< "$1")
 
 	if ! hash "$cmd_name" &> /dev/null; then
 		echo "$script_name > ${FUNCNAME[0]}: command '$cmd_name' not found; aborting"
@@ -42,9 +42,9 @@ function process_list() {
 	fi
 
 	# Print command and first argument
-	current_timestamp=$(TZ=UTC date '+%Y%m%dT%H%M%SZ')
+	current_timestamp=$(TZ=UTC gdate '+%Y%m%dT%H%M%SZ')
 	printf "%s: [%s] " "$script_name" "$current_timestamp"
-	awk 'NR == 1 { print $1, $2 }' <<< "$1"
+	gawk 'NR == 1 { print $1, $2 }' <<< "$1"
 
 	# If the command is 'brew' then make sure we're up to date before kicking off the lists
 	if [[ $cmd_name == "brew" ]]; then
@@ -57,13 +57,14 @@ function process_list() {
 
 	# Make sure the list directory structure and the file itself all exist.
 	list_file_path="$chezmoi_source/lists/text/$machine_key/list.$2.txt"
-	mkdir -p "$(dirname "$list_file_path")"
-	touch "$list_file_path"
+	list_file_dir=$(gdirname "$list_file_path")
+	gmkdir -p "$list_file_dir"
+	gtouch "$list_file_path"
 
 	if [[ -n ${3-} ]]; then
 		echo "$cmd_output" > "$list_file_path"
 	else
-		sort --ignore-case <<< "$cmd_output" > "$list_file_path"
+		gsort --ignore-case <<< "$cmd_output" > "$list_file_path"
 	fi
 }
 

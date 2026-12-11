@@ -1,4 +1,4 @@
-if command -v git &> /dev/null && command -v rg &> /dev/null && command -v awk &> /dev/null \
+if command -v git &> /dev/null && command -v rg &> /dev/null && command -v gawk &> /dev/null \
 	&& command -v xargs &> /dev/null; then
 	function gp() {
 		local -
@@ -11,7 +11,7 @@ if command -v git &> /dev/null && command -v rg &> /dev/null && command -v awk &
 		fi
 
 		local git_wip
-		git_wip=$(rg '(WIP:|fixup!) ' <<< "$git_log_head" | awk '{ print $1 }' | xargs git show)
+		git_wip=$(rg '(WIP:|fixup!) ' <<< "$git_log_head" | gawk '{ print $1 }' | xargs git show)
 
 		if [[ $git_wip != "" ]]; then
 			echo "WIP!"

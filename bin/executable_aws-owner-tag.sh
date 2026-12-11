@@ -20,7 +20,7 @@ for region in "${aws_regions[@]}"; do
 
 		aws resourcegroupstaggingapi get-resources --tag-filters "Key=\"Owner\",Values=\"$owner_tag\"" --region "$region" \
 			| jq -r .ResourceTagMappingList[].ResourceARN \
-			| sort -f \
+			| gsort -f \
 			| xargs -n 1 echo "   "
 	done
 done

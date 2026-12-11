@@ -7,9 +7,9 @@ reset_colours="$(tput sgr0)"
 
 echo "$background_white$foreground_black\$PATH unsorted:$reset_colours"
 
-tr ':' '\n' <<< "$PATH"
+gtr ':' '\n' <<< "$PATH"
 
 echo
 echo "$background_white$foreground_black\$PATH sorted:$reset_colours"
 
-tr ':' '\n' <<< "$PATH" | sort -f
+gtr ':' '\n' <<< "$PATH" | gsort -f

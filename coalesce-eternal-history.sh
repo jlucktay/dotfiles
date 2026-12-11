@@ -4,7 +4,7 @@ readonly unit_separator=$'\037'
 
 # One line per history entry: "<epoch><TAB><command>", with a multi-line command's newlines folded into the unit separator.
 function to_records() {
-	LC_ALL=C awk -v us="$unit_separator" '
+	LC_ALL=C gawk -v us="$unit_separator" '
 		FNR == 1 && in_entry { print ts "\t" cmd; cmd = ""; has_lines = 0; in_entry = 0 }
 		/^#[0-9]+$/ { if (in_entry) print ts "\t" cmd; ts = substr($0, 2); cmd = ""; has_lines = 0; in_entry = 1; next }
 		{ if (!in_entry) { ts = 0; in_entry = 1 } cmd = has_lines ? cmd us $0 : $0; has_lines = 1 }
@@ -13,7 +13,7 @@ function to_records() {
 }
 
 function from_records() {
-	LC_ALL=C awk -v us="$unit_separator" '
+	LC_ALL=C gawk -v us="$unit_separator" '
 		{
 			tab = index($0, "\t")
 			cmd = substr($0, tab + 1)
@@ -24,7 +24,7 @@ function from_records() {
 }
 
 function erase_duplicates() {
-	LC_ALL=C awk '
+	LC_ALL=C gawk '
 		{
 			line[NR] = $0
 			cmd = substr($0, index($0, "\t") + 1)
@@ -41,19 +41,20 @@ function erase_duplicates() {
 
 function coalesce_histories() {
 	to_records "$@" \
-		| LC_ALL=C sort --stable --field-separator=$'\t' --key=1,1n \
+		| LC_ALL=C gsort --stable --field-separator=$'\t' --key=1,1n \
 		| erase_duplicates \
 		| from_records
 }
 
 function main() {
-	local script_name script_dir target target_dir tool identity work_dir archive machine_key history_file staged snapshot_bytes entries
+	local script_name script_dirname script_dir target target_dir tool identity work_dir archive machine_key history_file staged snapshot_bytes entries
 	local -a archives=() inputs=()
 
-	script_name=$(basename "${BASH_SOURCE[0]}")
-	script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
+	script_name=$(gbasename "${BASH_SOURCE[0]}")
+	script_dirname=$(gdirname "${BASH_SOURCE[0]}")
+	script_dir=$(cd "$script_dirname" &> /dev/null && pwd)
 	target=${1:-$HOME/.bash_eternal_history}
-	target_dir=$(dirname "$target")
+	target_dir=$(gdirname "$target")
 
 	for tool in age gzip op tar; do
 		if ! command -v "$tool" &> /dev/null; then
@@ -85,13 +86,13 @@ function main() {
 	source "$script_dir/lib/machine-outputs.sh"
 	identity=$(op read "$history_age_item/Private key" --account="$onepassword_account")
 
-	work_dir=$(mktemp -d)
+	work_dir=$(gmktemp -d)
 	# shellcheck disable=SC2064
 	trap "rm -rf $(printf '%q ' "$work_dir")" EXIT
 
 	for archive in "${archives[@]}"; do
-		machine_key=$(basename "$archive" .tar.gz.age)
-		mkdir "$work_dir/$machine_key"
+		machine_key=$(gbasename "$archive" .tar.gz.age)
+		gmkdir "$work_dir/$machine_key"
 		age --decrypt --identity <(printf '%s\n' "$identity") "$archive" \
 			| tar --extract --gzip --directory="$work_dir/$machine_key"
 
@@ -105,15 +106,15 @@ function main() {
 		echo >&2 "$script_name: decrypted '$machine_key'"
 	done
 
-	staged=$(mktemp "$target.XXXXXX")
+	staged=$(gmktemp "$target.XXXXXX")
 	# shellcheck disable=SC2064
 	trap "rm -rf $(printf '%q ' "$work_dir" "$staged")" EXIT
 
 	snapshot_bytes=''
 	if [[ -f $target ]]; then
-		cp -p "$target" "$target.bak"
-		cp -p "$target.bak" "$staged"
-		snapshot_bytes=$(wc -c < "$target.bak")
+		gcp -p "$target" "$target.bak"
+		gcp -p "$target.bak" "$staged"
+		snapshot_bytes=$(gwc -c < "$target.bak")
 		inputs+=("$target.bak")
 		echo >&2 "$script_name: kept the previous history as '$target.bak'"
 	fi
@@ -122,10 +123,10 @@ function main() {
 
 	if [[ -n $snapshot_bytes ]]; then
 		# Carry over whatever running shells appended to the target while coalescing.
-		tail -c +"$((snapshot_bytes + 1))" "$target" >> "$staged"
+		gtail -c +"$((snapshot_bytes + 1))" "$target" >> "$staged"
 	fi
 
-	mv -f "$staged" "$target"
+	gmv -f "$staged" "$target"
 	entries=$(grep --count --extended-regexp '^#[0-9]+$' "$target" || true)
 	echo >&2 "$script_name: wrote $entries entries to '$target'"
 }

@@ -67,7 +67,7 @@ strip_heredoc_bodies() {
 
 # Drops quote characters and blanks the separators inside quoted text, so quoted words survive and quoted prose never splits into segments.
 unquote() {
-	awk -v sq="'" -v dq='"' '
+	gawk -v sq="'" -v dq='"' '
 		{ text = text (NR > 1 ? "\n" : "") $0 }
 		END {
 			separators = ";&|()`\n"
@@ -102,7 +102,7 @@ check_command() {
 	text=${text//$'\\\n'/ }
 	text=$(strip_heredoc_bodies <<< "$text")
 	text=$(unquote <<< "$text")
-	text=$(sed -E 's/[0-9]*>&[0-9-]*//g; s/&>>?/>/g; s/(^|[[:space:]])[0-9]*(>>?|<)/\1 \2 /g; s/(>>?|<)/ \1 /g' <<< "$text")
+	text=$(gsed -E 's/[0-9]*>&[0-9-]*//g; s/&>>?/>/g; s/(^|[[:space:]])[0-9]*(>>?|<)/\1 \2 /g; s/(>>?|<)/ \1 /g' <<< "$text")
 	text=${text//[;&|()\`]/$'\n'}
 
 	while IFS= read -r segment; do
@@ -154,7 +154,7 @@ check_remote() {
 
 	urls=$(git -C "$dir" remote get-url --push --all "$repository" 2> /dev/null) || urls=$repository
 	while IFS= read -r url; do
-		folded_url=$(tr '[:upper:]' '[:lower:]' <<< "$url")
+		folded_url=$(gtr '[:upper:]' '[:lower:]' <<< "$url")
 		if [[ $folded_url =~ $host_pattern ]]; then
 			deny "'git push' to '$url' goes through the $direct_host host, the owner's 1Password-gated direct-push path, which agents never use; $landing_advice."
 		fi
@@ -304,7 +304,7 @@ check_gh_api() {
 	done
 
 	if [[ -n $method ]]; then
-		method=$(tr '[:lower:]' '[:upper:]' <<< "$method")
+		method=$(gtr '[:lower:]' '[:upper:]' <<< "$method")
 	elif $has_body; then
 		method=POST
 	else
@@ -314,7 +314,7 @@ check_gh_api() {
 	[[ $method != GET ]] || return 0
 
 	local folded_endpoint
-	folded_endpoint=$(tr '[:upper:]' '[:lower:]' <<< "${endpoint#/}")
+	folded_endpoint=$(gtr '[:upper:]' '[:lower:]' <<< "${endpoint#/}")
 	if [[ $folded_endpoint =~ $protected_endpoint ]]; then
 		deny "'gh api' $method to '$endpoint' changes the GitHub enforcement that keeps agents' changes off main; leave ruleset, deploy key and branch protection changes to the owner, and $landing_advice."
 	fi
@@ -395,7 +395,7 @@ main() {
 	command -v jq &> /dev/null || allow_with_warning "jq is not installed"
 
 	local input tool_name command cwd
-	input=$(cat) || allow_with_warning "could not read the hook input"
+	input=$(gcat) || allow_with_warning "could not read the hook input"
 
 	tool_name=$(jq --raw-output '.tool_name // empty' <<< "$input" 2> /dev/null) || allow_with_warning "could not parse the hook input as JSON"
 	[[ $tool_name == Bash ]] || exit 0

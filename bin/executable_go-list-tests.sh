@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_name=$(basename "${BASH_SOURCE[-1]}")
+script_name=$(gbasename "${BASH_SOURCE[-1]}")
 
 if ! command -v go &> /dev/null; then
 	echo >&2 "$script_name: 'go' is required but is not installed: https://go.dev/doc/install"
@@ -52,8 +52,8 @@ mapfile -t choices <<< "$fzf_multi_select"
 echo "Running ${#choices[@]} selection(s)..."
 
 for choice in "${choices[@]}"; do
-	package=$(cut -d ' ' -f 1 <<< "$choice")
-	test=$(cut -d ' ' -f 2 <<< "$choice")
+	package=$(gcut -d ' ' -f 1 <<< "$choice")
+	test=$(gcut -d ' ' -f 2 <<< "$choice")
 
 	(
 		set -x

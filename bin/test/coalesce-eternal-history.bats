@@ -4,7 +4,7 @@ load "test_helper/bats-file/load"
 load "test_helper/bats-support/load"
 
 setup() {
-	source_dir="$(cd "$(dirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
+	source_dir="$(cd "$(gdirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
 	test_temp_dir="$(temp_make)"
 
 	# shellcheck source-path=SCRIPTDIR/../.. source=coalesce-eternal-history.sh

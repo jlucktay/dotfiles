@@ -8,7 +8,7 @@ else
 fi
 
 # GPG things
-GPG_TTY=$(tty)
+GPG_TTY=$(gtty)
 export GPG_TTY
 
 # Colourful terminal

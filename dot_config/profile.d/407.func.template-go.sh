@@ -21,7 +21,7 @@ if command -v git &> /dev/null; then
 		fi
 
 		function usage() {
-			\cat << HEREDOC
+			\gcat << HEREDOC
 
     Usage: ${FUNCNAME[1]} [--help|--confirm]
 

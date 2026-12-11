@@ -4,5 +4,5 @@ set -euo pipefail
 open --background -a Docker
 
 until docker system info &> /dev/null; do
-	sleep 1
+	gsleep 1
 done

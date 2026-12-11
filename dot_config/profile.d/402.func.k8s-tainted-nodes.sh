@@ -17,7 +17,7 @@ if command -v kubectl &> /dev/null; then
 
 		local sort_result
 		local -a sort_arr
-		sort_result=$(printf '%s\n' "${grep_arr[@]}" | sort | xargs -n 1)
+		sort_result=$(printf '%s\n' "${grep_arr[@]}" | gsort | xargs -n 1)
 		mapfile -t sort_arr <<< "$sort_result"
 
 		local resource_type

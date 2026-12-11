@@ -22,7 +22,7 @@ if command -v git &> /dev/null; then
 			mapfile -t stash <<< "$git_stash_list"
 
 			if ((${#stash[@]} >= 1)) && [[ -n ${stash[0]} ]]; then
-				realpath "${repos[$i]}/.."
+				grealpath "${repos[$i]}/.."
 
 				local stash_line
 				for stash_line in "${stash[@]}"; do

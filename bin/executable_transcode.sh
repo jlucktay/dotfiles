@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Boilerplate to bring in library script(s).
-script_directory="$(cd "$(dirname "${BASH_SOURCE[-1]}")" &> /dev/null && pwd)"
+script_dirname="$(gdirname "${BASH_SOURCE[-1]}")"
+script_directory="$(cd "$script_dirname" &> /dev/null && pwd)"
 readonly script_directory
 
 for lib in "$script_directory"/lib/*.sh; do
@@ -18,7 +19,7 @@ tool_check ffmpeg ffprobe jq
 
 ### Set up usage/help output
 function usage() {
-	cat << HEREDOC
+	gcat << HEREDOC
 
 Usage: ${SCRIPT_NAME:?} {INPUT_FILE OUTPUT_FILE | [--help]}
 
@@ -102,7 +103,7 @@ if [[ ${#output_file} -lt 5 ]] || [[ ${output_file: -5} != '.webm' ]]; then
 	err "output file '$output_file' should end with the '.webm' extension"
 fi
 
-input_file_base=$(basename "$input_file")
+input_file_base=$(gbasename "$input_file")
 readonly input_file_base
 
 plf_prefix="ffmpeg-passlogfile-${input_file_base// /_}-$(gdn)"

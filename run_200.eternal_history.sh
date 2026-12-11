@@ -4,7 +4,7 @@ shopt -s inherit_errexit 2> /dev/null || true
 
 # Bash before 4.2 (like the default one on Macs these days) doesn't support negative subscripts:
 # https://stackoverflow.com/a/61345169/380599
-script_name=$(basename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
+script_name=$(gbasename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
 
 ### Check for presence of other tools
 
@@ -58,7 +58,7 @@ fi
 archive_destination="$chezmoi_source/bash_eternal_history"
 age_recipient=$(op read "$history_age_item/Public key" --account="$onepassword_account")
 
-mkdir -p "$archive_destination"
+gmkdir -p "$archive_destination"
 
 # Tar, GZip, and encrypt (with age) the eternal history file
 tar --create --verbose --directory="$HOME" .bash_eternal_history \

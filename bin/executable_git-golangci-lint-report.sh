@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # If there is more than one initial commit, we take the first
-first_commit_hash=$(git rev-list --max-parents=0 HEAD | tail -n 1)
+first_commit_hash=$(git rev-list --max-parents=0 HEAD | gtail -n 1)
 
 declare -i slices=50
 
@@ -32,7 +32,7 @@ while ((slices-- > 0)); do
 
 	repo_commits=$((commit_count - rewind_count))
 
-	if ! check_this_out="$(git rev-list "$first_commit_hash"..HEAD | tail -n "$rewind_count" | head -n 1)"; then
+	if ! check_this_out="$(git rev-list "$first_commit_hash"..HEAD | gtail -n "$rewind_count" | ghead -n 1)"; then
 		: # no-op to dodge 141 exit status
 	fi
 

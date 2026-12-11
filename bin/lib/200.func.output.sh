@@ -8,7 +8,7 @@ fi
 # Default logging, with date and script name.
 dslog() {
 	local log_date
-	log_date=$(date +'%Y-%m-%dT%H:%M:%S%z')
+	log_date=$(gdate +'%Y-%m-%dT%H:%M:%S%z')
 
 	if mise which gum &> /dev/null; then
 		local yellow_ld green_sn
@@ -24,7 +24,7 @@ dslog() {
 # Error logging.
 err() {
 	local err_date
-	err_date=$(date +'%Y-%m-%dT%H:%M:%S%z')
+	err_date=$(gdate +'%Y-%m-%dT%H:%M:%S%z')
 	echo >&2 "[$err_date] $SCRIPT_NAME: $*"
 	exit 1
 }

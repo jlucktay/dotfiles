@@ -17,7 +17,7 @@ mapfile -t mapped_repos <<< "$find_repos"
 echo -n " found ${#mapped_repos[@]}"
 
 # Iterate through found repos and create an array of sorted repos
-sort_result=$(printf '%s\n' "${mapped_repos[@]}" | sort | xargs -n 1)
+sort_result=$(printf '%s\n' "${mapped_repos[@]}" | gsort | xargs -n 1)
 mapfile -t sorted_repos <<< "$sort_result"
 
 # If any element has a previous element (dropping the '.git' suffix from both to compare) in its entirety for a prefix
@@ -36,7 +36,7 @@ done
 
 # Compare the full list of all repos with the discovered submodules, and keep the elements that only appear exclusively
 # in the first of those two arrays, which are all of the repos that are not submodules of other repos
-compare_arrays=$(comm -23 <(printf '%s\n' "${sorted_repos[@]}") <(printf '%s\n' "${submodule_repos[@]}"))
+compare_arrays=$(gcomm -23 <(printf '%s\n' "${sorted_repos[@]}") <(printf '%s\n' "${submodule_repos[@]}"))
 mapfile -t non_submodule_repos <<< "$compare_arrays"
 
 echo " of which ${#non_submodule_repos[@]} will be restored."
@@ -53,7 +53,7 @@ for repo in "${non_submodule_repos[@]}"; do
 	if [[ ! -d $target ]]; then
 		# Print the target directory for this repository
 		echo -n "Create: "
-		mkdir -pv "$target"
+		gmkdir -pv "$target"
 	fi
 
 	rsync --chmod=Fuga-x --human-readable --itemize-changes --progress --recursive --stats --verbose \

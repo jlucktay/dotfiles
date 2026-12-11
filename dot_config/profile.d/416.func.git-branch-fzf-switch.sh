@@ -46,7 +46,7 @@ if command -v fzf &> /dev/null && command -v git &> /dev/null; then
 		# Convert spaces into newlines with the '-e' flag of 'echo', then send the keys to 'fzf' to get a choice.
 		local branch_choice
 		branch_choice=$(echo -e "${branch_keys// /\\n}" \
-			| sort --ignore-case \
+			| gsort --ignore-case \
 			| fzf "${fzf_flags[@]}")
 
 		# If no branch choice was made, e.g. ESC was pressed during the 'fzf' call, we're done here.
