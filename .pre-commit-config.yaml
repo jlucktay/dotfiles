@@ -66,6 +66,16 @@ repos:
           - pre-commit
           - pre-push
 
+      - id: require-allowed-targets
+        name: Require allowed top-level chezmoi targets
+        entry: ./require-allowed-targets.sh
+        language: unsupported_script
+        always_run: true
+        pass_filenames: false
+        stages:
+          - pre-commit
+          - pre-push
+
       - id: render-templates
         name: Render chezmoi templates (work and personal hostnames)
         entry: ./render-templates.sh

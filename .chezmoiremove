@@ -3,3 +3,4 @@ AGENTS.md
 .config/profile.d/417.func.profile-switch.sh
 bin/profile-switch.sh
 .gemini/rules
+.config/_agents/rules/working-preferences.md
