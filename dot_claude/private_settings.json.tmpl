@@ -65,7 +65,18 @@
         ]
       }
     ],
+    {{ end -}}
     "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/git-checkpoint.sh"
+          }
+        ]
+      {{ if $ovo -}}
+      },
       {
         "matcher": "*",
         "hooks": [
@@ -81,9 +92,9 @@
             "timeout": 10
           }
         ]
+      {{ end -}}
       }
     ],
-    {{ end -}}
     "SessionEnd": [
       {
         "hooks": [
