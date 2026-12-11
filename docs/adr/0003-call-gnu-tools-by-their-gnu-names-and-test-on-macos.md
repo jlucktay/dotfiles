@@ -1,0 +1,12 @@
+# Call GNU tools by their GNU names, and test on macOS
+
+macOS with Homebrew and the `Brewfile` installed is the only supported platform for this source directory, and on it a **plain name** such as `sed` resolves to the macOS build. Committed scripts therefore call every tool that Homebrew's `coreutils`, `gawk` and `gnu-sed` formulae provide by its **GNU name**, such as `gsed`, `gawk` and `gdate`; shell builtins such as `echo` and `printf` are exempt, and tools with no GNU formula in the `Brewfile`, such as `grep`, `find` and `tar`, keep their **plain names**. The owner prefers the GNU builds in scripts as well as interactively, and this source directory is public but not a **Communal repo**, because the owner decides the platform of every **Machine** that applies it and of its CI, so the machine-wide rule that keeps **GNU names** out of communal repos doesn't reach it.
+
+A pre-commit hook, `require-gnu-names`, enforces the rule on shell scripts and `.sh.tmpl` script templates, locally and in CI, and both CI jobs run on macOS with the three formulae installed, so tests meet the same mix of macOS and GNU tools a **Machine** has. The vendored `bin/lib/300.shflags.v1.3.0.sh` and `posh-git-prompt.sh` are exempt by name, as is `bootstrap.sh`, which runs before Homebrew's GNU formulae are installed. The decision reverses the repo's earlier rule, under which committed scripts called tools by their **plain names**, and [issue #4](https://github.com/jlucktay/dotfiles/issues/4) carries it out: the hook, the move of CI to macOS, the conversion of existing calls, and the rewrite of the Portability guidance in `CLAUDE.md` and the machine-wide `gnu-coreutils.md` rule. The existing Linux branches in templates stay, but nothing tests them and no change extends them.
+
+## Considered options
+
+- **Plain names everywhere**, the earlier rule. Rejected because a **plain name** on a **Machine** is the macOS build, so portability to Linux bought nothing on any computer that applies this source directory.
+- **GNU names only where a script relies on GNU behaviour.** Rejected because "relies on" takes judgement that no check can make, so the rule would drift.
+- **CI on Ubuntu with a directory of `g`-prefixed symlinks to the plain GNU tools.** Rejected because tests would never meet the macOS builds.
+- **CI on Ubuntu with Homebrew on Linux.** Rejected because installing Homebrew makes every run slow, and Ubuntu still isn't the supported platform.

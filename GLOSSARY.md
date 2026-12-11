@@ -39,3 +39,19 @@ _Avoid_: Merge, combine, restore
 **Seed**:
 To give a new **Machine** its first **Eternal history** by **coalescing**, once, during bootstrap.
 _Avoid_: Restore, import, sync
+
+## Repositories
+
+**Communal repo**:
+A repository whose code runs on computers, or CI runners, whose platform its author does not decide.
+_Avoid_: Shared repo, public repo
+
+## Tools
+
+**GNU name**:
+The `g`-prefixed name under which Homebrew installs a GNU tool beside the macOS tool of the same **plain name**, such as `gsed` beside `sed`.
+_Avoid_: g-name, prefixed tool, gnubin name
+
+**Plain name**:
+A tool's unprefixed name, which on a **Machine** resolves to the macOS build rather than the GNU one.
+_Avoid_: Portable name
