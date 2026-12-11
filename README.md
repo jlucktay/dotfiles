@@ -28,10 +28,11 @@
 
 1. Add the `direct` remote, the owner's path for pushing quick fixes and chores straight to `main`. It goes through the `github.com-dotfiles-direct` SSH host, which authenticates with the repository's write deploy key from 1Password, so each push raises a 1Password approval. Everything else, including every agent's change, lands through a squash-merged pull request, as [ADR 0002](docs/adr/0002-land-changes-through-squash-merged-pull-requests.md) records.
 
-    First, in the 1Password app, open Settings → Developer, turn on "Use the SSH agent", and in the SSH agent's advanced settings set "Ask approval for each new" to "request". By default an approval is remembered for the approving application until 1Password locks, so a later command from the same terminal app, an agent's included, could push on it; with "request", nothing is remembered and "Remember key approval" disappears. The setting belongs to each 1Password install, not the account, and covers every key the agent serves, so set it on every machine. Then add the remote:
+    First, in the 1Password app, open Settings → Developer, turn on "Use the SSH agent", and in the SSH agent's advanced settings set "Ask approval for each new" to "request". By default an approval is remembered for the approving application until 1Password locks, so a later command from the same terminal app, an agent's included, could push on it; with "request", nothing is remembered and "Remember key approval" disappears. The setting belongs to each 1Password install, not the account, and covers every key the agent serves, so set it on every machine. Then add the remote, and keep it out of `git fetch --all`. Every fetch from it opens a new SSH connection and raises its own approval, so VS Code, whose `git.autofetch` is set to `all`, would otherwise raise one every 30 seconds while the repository is open. Fetching it by name and pushing to it still work:
 
     ``` shell
     git -C "$(chezmoi source-path)" remote add direct git@github.com-dotfiles-direct:jlucktay/dotfiles.git
+    git -C "$(chezmoi source-path)" config remote.direct.skipFetchAll true
     ```
 
 ### Reminders
