@@ -35,7 +35,7 @@ script_with() {
 @test "a call is caught wherever a command can start" {
 	local line
 
-	for line in '	date +%s' 'gsort file.txt | sort --unique' 'x=$(date +%s)' 'echo "today is $(date +%u)"' 'x=`date +%s`' 'make && ls' 'true; ls' 'true || ls' '(ls)' '{ ls; }' 'TZ=UTC date' 'if stat file.txt; then true; fi' 'if true; then ls; fi' 'while true; do ls; done' '! ls' 'command ls' 'exec ls' 'env LC_ALL=C ls' 'xargs --null ls' 'sudo ls' 'nohup ls' 'time -p ls' $'case $1 in\n\t*) ls ;;\nesac' 'command "ls"' '/bin/ls' '"$(brew --prefix)/bin/sort"' $'gls \\\n\t| sort'; do
+	for line in '	date +%s' 'gsort file.txt | sort --unique' 'x=$(date +%s)' 'echo "today is $(date +%u)"' 'x=`date +%s`' 'make && ls' 'true; ls' 'true || ls' '(ls)' '{ ls; }' 'TZ=UTC date' 'if stat file.txt; then true; fi' 'if true; then ls; fi' 'while true; do ls; done' '! ls' 'command ls' 'exec ls' 'genv LC_ALL=C ls' 'xargs --null ls' 'sudo ls' 'gnohup ls' 'time -p ls' $'case $1 in\n\t*) ls ;;\nesac' 'command "ls"' '/bin/ls' '"$(brew --prefix)/bin/sort"' $'gls \\\n\t| sort'; do
 		script_with call.sh "$line"
 
 		run "$check" call.sh
@@ -43,6 +43,15 @@ script_with() {
 		assert_failure
 		assert_output --regexp '^call\.sh:[12]: (date|sort|ls|stat) is a plain name; call g(date|sort|ls|stat) instead$'
 	done
+}
+
+@test "a wrapper with a GNU name is flagged, and so is the command it wraps" {
+	script_with wrap.sh 'env LC_ALL=C ls' 'nice -n 5 gls' 'nohup gsleep 1'
+
+	run "$check" wrap.sh
+
+	assert_failure
+	assert_output $'wrap.sh:1: env is a plain name; call genv instead\nwrap.sh:1: ls is a plain name; call gls instead\nwrap.sh:2: nice is a plain name; call gnice instead\nwrap.sh:3: nohup is a plain name; call gnohup instead'
 }
 
 @test "a plain name that is not being called passes silently" {
@@ -56,6 +65,15 @@ script_with() {
 		assert_success
 		assert_output ''
 	done
+}
+
+@test "case patterns pass silently, and the commands in each branch are checked" {
+	script_with patterns.sh 'case $1 in' '	env | nohup) gls ;;' '	ls | sort | date)' '		true' '		;&' '	stat) sed x ;;&' '	*) gls ;;' 'esac' 'ls'
+
+	run "$check" patterns.sh
+
+	assert_failure
+	assert_output $'patterns.sh:6: sed is a plain name; call gsed instead\npatterns.sh:9: ls is a plain name; call gls instead'
 }
 
 @test "the check resumes after a heredoc ends" {

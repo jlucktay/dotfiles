@@ -58,7 +58,7 @@ function process_list() {
 	# Make sure the list directory structure and the file itself all exist.
 	list_file_path="$chezmoi_source/lists/text/$machine_key/list.$2.txt"
 	list_file_dir=$(gdirname "$list_file_path")
-	gmkdir -p "$list_file_dir"
+	gmkdir --parents "$list_file_dir"
 	gtouch "$list_file_path"
 
 	if [[ -n ${3-} ]]; then

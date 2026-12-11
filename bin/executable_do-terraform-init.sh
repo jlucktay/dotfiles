@@ -48,7 +48,7 @@ if [[ -d ".terraform" ]]; then
 
 	# Only remove if the current initialised state doesn't line up
 	if [[ $desired_state_key != "$current_state_key" ]] && [[ $current_state_key != "" ]]; then
-		find .terraform -type d -not -path .terraform -not -iname "plugins" -exec rm -rfv -- {} +
+		find .terraform -type d -not -path .terraform -not -iname "plugins" -exec grm -rfv -- {} +
 		grm -fv .terraform/terraform.tfstate
 	fi
 fi

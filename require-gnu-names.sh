@@ -3,7 +3,7 @@ set -euo pipefail
 
 (($# > 0)) || exit 0
 
-LC_ALL=C gawk -v q="'" '
+LC_ALL=C gawk --assign=q="'" '
 BEGIN {
 	split("b2sum base32 base64 basename basenc cat chgrp chmod chown chroot cksum comm cp csplit cut date dd df dir dircolors dirname du echo env expand expr factor false fmt fold groups head hostid id install join link ln logname ls md5sum mkdir mkfifo mknod mktemp mv nice nl nohup nproc numfmt od paste pathchk pinky pr printenv printf ptx pwd readlink realpath rm rmdir seq sha1sum sha224sum sha256sum sha384sum sha512sum shred shuf sleep sort split stat stdbuf stty sum sync tac tail tee test timeout touch tr true truncate tsort tty uname unexpand uniq unlink users vdir wc who whoami yes sed awk", plain, " ")
 	for (i in plain) gnu_name[plain[i]] = "g" plain[i]
@@ -14,7 +14,7 @@ BEGIN {
 	split("! { } if then else elif do while until", list, " ")
 	for (i in list) keyword[list[i]] = 1
 
-	split("builtin command env exec nice nohup sudo time xargs", list, " ")
+	split("builtin command env exec genv gnice gnohup nice nohup sudo time xargs", list, " ")
 	for (i in list) wrapper[list[i]] = 1
 
 	status = 0
@@ -26,6 +26,7 @@ FNR == 1 {
 	depth[top] = 0
 	reset_command()
 	squote = ansi = continued = 0
+	case_level = case_pending = patterns = 0
 	heredoc = pending = ""
 }
 
@@ -73,6 +74,23 @@ function add(c) {
 function end_word(terminator,    name) {
 	if (word == "") return
 
+	if (patterns) {
+		if (word == "esac") {
+			case_level--
+			patterns = 0
+		}
+		word = ""
+		return
+	}
+
+	if (case_pending && word == "in") {
+		case_pending = 0
+		case_level++
+		patterns = 1
+		word = ""
+		return
+	}
+
 	if (skip || (terminator ~ /[<>]/ && word ~ /^[0-9]+$/)) {
 		skip = 0
 	} else if (expect && !array) {
@@ -80,7 +98,17 @@ function end_word(terminator,    name) {
 		} else if (wrapped && word ~ /^-/) {
 			if (lookup && (word == "-v" || word == "-V")) expect = 0
 		} else if (word in keyword) {
+		} else if (word == "case") {
+			case_pending = 1
+			expect = 0
+		} else if (word == "esac" && case_level > 0) {
+			case_level--
+			expect = 0
 		} else if (word in wrapper) {
+			if (word in gnu_name) {
+				printf "%s:%d: %s is a plain name; call %s instead\n", FILENAME, word_line, word, gnu_name[word]
+				status = 1
+			}
 			wrapped = 1
 			lookup = (word == "command")
 		} else {
@@ -140,12 +168,21 @@ function code(c, next_c, line, n) {
 	} else if (c == "&" && next_c == ">") {
 		end_word(c)
 		pos++
+	} else if (c == ";" && (next_c == ";" || next_c == "&") && case_level > 0) {
+		end_word(c)
+		command_starts()
+		patterns = 1
+		pos += 2
+		if (substr(line, pos, 1) == "&") pos++
 	} else if (c ~ /[;&|]/) {
 		end_word(c)
 		command_starts()
 		pos++
 	} else if (c == "(") {
-		if (word ~ /^[A-Za-z_][A-Za-z0-9_]*\+?=$/) {
+		if (patterns) {
+			end_word(c)
+			pos++
+		} else if (word ~ /^[A-Za-z_][A-Za-z0-9_]*\+?=$/) {
 			end_word(c)
 			array = 1
 			pos++
@@ -163,6 +200,9 @@ function code(c, next_c, line, n) {
 		end_word(c)
 		if (array) {
 			array = 0
+		} else if (patterns) {
+			patterns = 0
+			command_starts()
 		} else if (depth[top] == 0) {
 			command_starts()
 		} else if (--depth[top] == 0 && kind[top] == "subst") {

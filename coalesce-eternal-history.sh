@@ -88,7 +88,7 @@ function main() {
 
 	work_dir=$(gmktemp -d)
 	# shellcheck disable=SC2064
-	trap "rm -rf $(printf '%q ' "$work_dir")" EXIT
+	trap "grm -rf $(printf '%q ' "$work_dir")" EXIT
 
 	for archive in "${archives[@]}"; do
 		machine_key=$(gbasename "$archive" .tar.gz.age)
@@ -108,7 +108,7 @@ function main() {
 
 	staged=$(gmktemp "$target.XXXXXX")
 	# shellcheck disable=SC2064
-	trap "rm -rf $(printf '%q ' "$work_dir" "$staged")" EXIT
+	trap "grm -rf $(printf '%q ' "$work_dir" "$staged")" EXIT
 
 	snapshot_bytes=''
 	if [[ -f $target ]]; then

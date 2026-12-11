@@ -11,7 +11,7 @@ load "test_helper/bats-support/load"
 	gcp "$source_dir/../executable_rsync-tmbackup-git-restore.sh" "$test_temp_dir/rsync-tmbackup-git-restore.sh"
 	gchmod u+x "$test_temp_dir/rsync-tmbackup-git-restore.sh"
 
-	# Create some directories before we mock out 'mkdir'
+	# Create some directories before 'gmkdir' is mocked out
 	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/.git"
 	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/submodule-one/.git"
 	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/submodule-two/.git"
