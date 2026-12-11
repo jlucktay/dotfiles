@@ -23,7 +23,7 @@ jobs:
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
       - run: pipx install pre-commit==4.7.0
-      - run: mise exec bats@1.14.0 -- bin/test/run.sh
+      - run: mise exec bats@1.14.0 github:twpayne/chezmoi@latest -- bin/test/run.sh
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MISE_MINIMUM_RELEASE_AGE: 7d
