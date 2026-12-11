@@ -17,6 +17,7 @@ These apply to every session on this machine, whatever the repo or language.
 - Push commits and open pull requests only when I ask. Do branch work in an isolated worktree and remove the worktree once the task is done; an edit that needs no branch stays on disk in the current checkout.
 - Before committing, agree with me how the changes group into commits, one logical change each.
 - When a turn will trigger a prompt that needs me at the machine, such as Touch ID or a hardware key, including one hidden inside a script or task target, say so in the first line and make it the earliest tool call: I may step away during long turns, and a late prompt stalls the work and times out.
+- Before filing a finding from a review, retro or audit, fetch the remote and re-verify it against the remote default branch: a fix can land without an issue, and a stale checkout hides it. Drop a finding already resolved there from the breakdown and name the commit that resolved it.
 
 ## How to communicate
 
