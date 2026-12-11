@@ -1,3 +1,8 @@
+---
+name: removing-worktrees
+description: Removing a worktree once its work has merged, with the checks that prove nothing is lost and the call that deletes it. Use when asked to remove or clean up a worktree, and before any ExitWorktree call with action remove.
+---
+
 # Removing worktrees after a squash merge
 
 I squash-merge almost everywhere, so a merged worktree branch's commits are never ancestors of the default branch.
