@@ -7,3 +7,5 @@
 **/.claude/.cc-writes/
 ## Local per-repo settings
 **/.claude/settings.local.json
+## Worktrees created inside the checkout
+**/.claude/worktrees/
