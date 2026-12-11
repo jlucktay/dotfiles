@@ -43,7 +43,7 @@ _Avoid_: Restore, import, sync
 ## Repositories
 
 **Communal repo**:
-A repository whose code runs on computers or CI runners its author does not control. This source directory is not one: it is public, but only its owner's **Machines** apply it.
+A repository whose code runs on computers, or CI runners, whose platform its author does not decide.
 _Avoid_: Shared repo, public repo
 
 ## Tools
