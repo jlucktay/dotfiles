@@ -4,10 +4,10 @@ function top10() {
 	set -o pipefail
 
 	HISTTIMEFORMAT="" history \
-		| awk '{CMD[$2]++;count++;}END { for (a in CMD)print CMD[a] " " CMD[a]/count*100 "% " a;}' \
+		| gawk '{CMD[$2]++;count++;}END { for (a in CMD)print CMD[a] " " CMD[a]/count*100 "% " a;}' \
 		| grep --invert-match "./" \
 		| column -c 3 -s " " -t \
-		| sort --numeric-sort --reverse \
-		| nl \
-		| head -n 10
+		| gsort --numeric-sort --reverse \
+		| gnl \
+		| ghead -n 10
 }

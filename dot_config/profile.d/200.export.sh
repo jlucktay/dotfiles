@@ -99,7 +99,7 @@ unset -f prefix_path
 
 # Touch the mise global config file to trigger aggressive behaviour and make sure its tools are at the front of PATH.
 # https://github.com/jdx/mise/issues/3463
-touch "$HOME/.config/mise/config.toml"
+gtouch "$HOME/.config/mise/config.toml"
 
 # https://swarm.cs.pub.ro/~razvan/blog/some-bash-tricks-cdpath-and-inputrc/
 export CDPATH=":."

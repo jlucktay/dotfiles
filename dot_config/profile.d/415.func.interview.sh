@@ -52,7 +52,7 @@ function interview() {
 
 	# Stat the target filename;  if it does not exist, use 'touch' to create.
 	if ! "$stat_binary" "$target_filename" &> /dev/null; then
-		cp "$template_file" "$target_filename"
+		gcp "$template_file" "$target_filename"
 	fi
 
 	# Open the target file.

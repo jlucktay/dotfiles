@@ -6,7 +6,7 @@ load "test_helper/bats-file/load"
 load "test_helper/bats-support/load"
 
 setup() {
-	source_dir="$(cd "$(dirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
+	source_dir="$(cd "$(gdirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
 	hook="$source_dir/../../dot_claude/hooks/executable_first-person-feedback.sh"
 	cases_runner="$source_dir/first-person-feedback-cases.sh"
 	test_temp_dir="$(temp_make)"
@@ -55,7 +55,7 @@ run_hook() {
 }
 
 @test "a message with first-person words passes with a warning on stderr when jq is missing" {
-	mkdir "$test_temp_dir/no-jq"
+	gmkdir "$test_temp_dir/no-jq"
 
 	run --separate-stderr env PATH="$test_temp_dir/no-jq" "$BASH" "$hook" <<< '{"hook_event_name": "Stop", "last_assistant_message": "I refactored it."}'
 

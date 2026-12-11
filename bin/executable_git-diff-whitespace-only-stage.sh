@@ -2,7 +2,7 @@
 set -euo pipefail
 
 git diff --name-only --relative | while read -r diff_file; do
-	if stat "$diff_file" &> /dev/null; then
+	if gstat "$diff_file" &> /dev/null; then
 		diff_without_whitespace=$(
 			git diff \
 				--ignore-all-space \

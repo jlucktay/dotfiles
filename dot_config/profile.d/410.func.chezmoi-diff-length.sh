@@ -4,7 +4,7 @@ if command -v chezmoi &> /dev/null; then
 		set -o pipefail
 
 		local wc_output
-		wc_output=$(chezmoi diff --exclude=scripts | wc -l)
+		wc_output=$(chezmoi diff --exclude=scripts | gwc -l)
 
 		if [[ $wc_output -gt 255 ]]; then
 			wc_output=255

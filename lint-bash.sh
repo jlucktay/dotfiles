@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_directory="$(cd "$(dirname "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")" &> /dev/null && pwd)"
+script_dirname="$(gdirname "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")"
+script_directory="$(cd "$script_dirname" &> /dev/null && pwd)"
 readonly script_directory
 
 if ((BASH_VERSINFO[0] < 4)); then

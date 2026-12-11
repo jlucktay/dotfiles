@@ -3,7 +3,8 @@
 set -euo pipefail
 
 script_name=${BASH_SOURCE[0]##*/}
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+script_dirname="$(gdirname "${BASH_SOURCE[0]}")"
+script_dir="$(cd "$script_dirname" &> /dev/null && pwd)"
 
 readonly hook="$script_dir/../../dot_claude/hooks/executable_first-person-feedback.sh"
 readonly row_format='%-6s %-13s %-34s %-30s %-30s %-30s %s\n'

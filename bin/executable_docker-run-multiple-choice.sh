@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_name=$(basename "${BASH_SOURCE[-1]}")
+script_name=$(gbasename "${BASH_SOURCE[-1]}")
 
 ### Check for presence of other tools
 
@@ -19,7 +19,7 @@ fi
 
 ### Set up usage/help output
 function usage() {
-	cat << HEREDOC
+	gcat << HEREDOC
 
     Usage: $script_name [--help] [--interactive] [--local|--remote]
 

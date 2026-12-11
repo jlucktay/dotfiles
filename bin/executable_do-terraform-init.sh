@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_name=$(basename "${BASH_SOURCE[-1]}")
+script_name=$(gbasename "${BASH_SOURCE[-1]}")
 
 # We might need to use JQ later; make sure it's present
 if ! command -v jq &> /dev/null; then
@@ -35,7 +35,7 @@ fi
 top_level="$top_level/"
 key_base="$(gpwd)"
 key_base="${key_base#"$top_level"}"
-desired_state_key="$(echo "$key_base/terraform.tfstate" | tr '[:upper:]' '[:lower:]')"
+desired_state_key="$(echo "$key_base/terraform.tfstate" | gtr '[:upper:]' '[:lower:]')"
 
 # Before initialising anything else, we need to check for (and possibly remove) an existing Terraform directory
 current_state_key=""
@@ -48,8 +48,8 @@ if [[ -d ".terraform" ]]; then
 
 	# Only remove if the current initialised state doesn't line up
 	if [[ $desired_state_key != "$current_state_key" ]] && [[ $current_state_key != "" ]]; then
-		find .terraform -type d -not -path .terraform -not -iname "plugins" -exec rm -rfv -- {} +
-		rm -fv .terraform/terraform.tfstate
+		find .terraform -type d -not -path .terraform -not -iname "plugins" -exec grm -rfv -- {} +
+		grm -fv .terraform/terraform.tfstate
 	fi
 fi
 

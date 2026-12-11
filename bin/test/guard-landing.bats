@@ -6,7 +6,7 @@ load "test_helper/bats-file/load"
 load "test_helper/bats-support/load"
 
 setup() {
-	source_dir="$(cd "$(dirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
+	source_dir="$(cd "$(gdirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
 	hook="$source_dir/../../.claude/hooks/guard-landing.sh"
 	test_temp_dir="$(temp_make)"
 
@@ -73,7 +73,7 @@ assert_allowed() {
 }
 
 @test "a refused push is allowed with a warning on stderr when jq is missing" {
-	mkdir "$test_temp_dir/no-jq"
+	gmkdir "$test_temp_dir/no-jq"
 
 	run --separate-stderr env PATH="$test_temp_dir/no-jq" "$BASH" "$hook" <<< '{"tool_name": "Bash", "tool_input": {"command": "git push origin HEAD:main"}}'
 
@@ -226,7 +226,7 @@ assert_allowed() {
 
 @test "git -C resolves against the working directory" {
 	on_branch main
-	mkdir "$test_temp_dir/elsewhere"
+	gmkdir "$test_temp_dir/elsewhere"
 
 	run_hook 'git -C repo push' "$test_temp_dir"
 	assert_denied

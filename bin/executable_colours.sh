@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-sequence="$(seq 0 32 255)"
+sequence="$(gseq 0 32 255)"
 
 for R in "${sequence[@]}"; do
 	for G in "${sequence[@]}"; do

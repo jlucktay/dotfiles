@@ -7,7 +7,7 @@ shopt -s inherit_errexit 2> /dev/null || true
 
 # Bash before 4.2 (like the default one on Macs these days) doesn't support negative subscripts:
 # https://stackoverflow.com/a/61345169/380599
-script_name=$(basename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
+script_name=$(gbasename "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")
 
 if ! command -v pre-commit &> /dev/null; then
 	echo >&2 "$script_name: 'pre-commit' is not on PATH; run 'mise install', then 'chezmoi apply' again to install the Git hooks."

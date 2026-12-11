@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Boilerplate to bring in library script(s).
-script_directory="$(cd "$(dirname "${BASH_SOURCE[-1]}")" &> /dev/null && pwd)"
+script_dirname="$(gdirname "${BASH_SOURCE[-1]}")"
+script_directory="$(cd "$script_dirname" &> /dev/null && pwd)"
 readonly script_directory
 
 for lib in "$script_directory"/lib/*.sh; do
@@ -26,7 +27,7 @@ fi
 # Parse each image version/tag out of the release body text, and store in an array.
 if ! pipe_output=$(gh release view --repo kubernetes-sigs/kind --json body --jq '.body' \
 	| rg --only-matching "kindest/node:v1\.$kubectl_minor_version\.[0-9]{1,}@sha256:[0-9a-z]{64}" \
-	| sort --unique --ignore-case --version-sort); then
+	| gsort --unique --ignore-case --version-sort); then
 	err "parsing image tags from GitHub release"
 fi
 
@@ -41,7 +42,7 @@ fi
 pop_gum docker pull "${kind_image_tags[0]}"
 docker pull "${kind_image_tags[0]}"
 
-if ! trimmed_tag=$(cut -d '@' -f 1 <<< "${kind_image_tags[0]}"); then
+if ! trimmed_tag=$(gcut -d '@' -f 1 <<< "${kind_image_tags[0]}"); then
 	err "trimming tag '${kind_image_tags[0]}' with 'cut'"
 fi
 

@@ -29,13 +29,13 @@ echo "File extension                             = $extension"
 echo "Search path                                = $search_path"
 echo "Default                                    = $default"
 
-number_files=$(find "$search_path/" -maxdepth 1 -iname "*.$extension" -not -type d | wc -l | xargs)
+number_files=$(find "$search_path/" -maxdepth 1 -iname "*.$extension" -not -type d | gwc -l | xargs)
 echo "Number files in SEARCH PATH with extension = $number_files"
 
 if [[ -n ${1:-} ]]; then
 	echo
 	echo "Last line of file specified as non-opt/last argument:"
-	tail -1 "$1"
+	gtail -1 "$1"
 fi
 
 # demo:

@@ -20,7 +20,7 @@ function cmday() {
 	local target_date
 	target_date=$(gdate --date="${1:-"0"} day ago" "+%Y-%m-%d")
 
-	HISTTIMEFORMAT="%Y-%m-%d %A %T " history 10000 | awk -v today="$target_date" '{ if ($2 == today) print $0 }'
+	HISTTIMEFORMAT="%Y-%m-%d %A %T " history 10000 | gawk -v today="$target_date" '{ if ($2 == today) print $0 }'
 }
 
 # This gave back about 2 months' worth:

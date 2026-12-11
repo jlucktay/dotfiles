@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_name=$(basename "${BASH_SOURCE[0]}")
+script_name=$(gbasename "${BASH_SOURCE[0]}")
 
 # Check for presence of required tools.
 command -v brew &> /dev/null || {
@@ -21,7 +21,7 @@ test -d "${package_manager_prefix:?}/Cellar/coreutils" || {
 
 # Setup log, and run cleanups.
 cron_log_dir="$HOME/log"
-mkdir -p "$cron_log_dir"
+gmkdir -p "$cron_log_dir"
 cron_log="$cron_log_dir/cron.$(gdn).log"
 
 {

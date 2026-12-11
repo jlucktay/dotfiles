@@ -25,6 +25,6 @@ There is no `gfind`, `gxargs`, `ggrep`, `gtar`, `gmake` or `gdiff` — the `find
 
 ## Portability boundary
 
-- Code changes committed to any communal repo must not refer to any `g`-prefixed tools.
+- Code committed to a communal repo, one whose code runs on computers or CI runners whose platform its author does not decide, calls tools by their plain names. The dotfiles repo is not communal: its committed scripts call tools by their GNU names.
 - Only ever seek out `g`-prefixed tools on a local Mac where Homebrew's `coreutils`, `gawk` and `gnu-sed` formulae are installed, as the dotfiles `Brewfile` does.
 - Any virtualisation or remote-system-access layer will automatically void this rule.

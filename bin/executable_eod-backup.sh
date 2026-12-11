@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Boilerplate to bring in library script(s).
-script_directory="$(cd "$(dirname "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")" &> /dev/null && pwd)"
+script_dirname="$(gdirname "${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}")"
+script_directory="$(cd "$script_dirname" &> /dev/null && pwd)"
 readonly script_directory
 
 for lib in "$script_directory"/lib/*.sh; do
@@ -17,7 +18,7 @@ trap 'dslog "finish"' 0
 
 dest="$HOME/james.lucktaylor@ovo.com - Google Drive/My Drive/Claude"
 base="$HOME/.claude"
-today="$(date +%F)"
+today="$(gdate +%F)"
 upload_timeout_seconds=60
 upload_poll_seconds=1
 
@@ -79,7 +80,7 @@ fi
 backed_up_files=0
 
 if [[ -d $dest ]]; then
-	backed_up_files="$(rclone lsf "${rclone_flags[@]}" --recursive --files-only -- "$dest" | wc -l)"
+	backed_up_files="$(rclone lsf "${rclone_flags[@]}" --recursive --files-only -- "$dest" | gwc -l)"
 fi
 
 planned_removals="$(
@@ -107,5 +108,5 @@ while :; do
 		err "Google Drive has not accepted the backup:"$'\n'"$problems"
 	fi
 
-	sleep "$upload_poll_seconds"
+	gsleep "$upload_poll_seconds"
 done

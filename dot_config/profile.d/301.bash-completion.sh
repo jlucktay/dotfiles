@@ -160,13 +160,13 @@ for _tcb in "${_tools_completion_bash[@]}"; do
 	fi
 
 	# Make sure our directory exists, before attempting to write out to and read back from it.
-	if ! _tcf_dir="$(dirname "$_tool_completion_file")"; then
+	if ! _tcf_dir="$(gdirname "$_tool_completion_file")"; then
 		echo >&2 " ⛔️ could not parse directory for Bash completion files"
 
 		continue
 	fi
 
-	mkdir -p "$_tcf_dir"
+	gmkdir -p "$_tcf_dir"
 
 	# Write the tool's completion script out to our directory, so that the 'bash_completion.sh' line at the top of this file will catch it next time.
 	echo "$_tool_completion_bash" > "$_tool_completion_file"

@@ -16,7 +16,7 @@ if command -v golangci-lint &> /dev/null; then
 
 		local golangci_lint_linters
 		golangci_lint_linters=$(golangci-lint linters \
-			| awk '$0 ~ /:/ && $1 !~ /^((En|Dis)abled)$/ { gsub(/:/, "", $1); print $1 }')
+			| gawk '$0 ~ /:/ && $1 !~ /^((En|Dis)abled)$/ { gsub(/:/, "", $1); print $1 }')
 
 		local -a enable_linter
 

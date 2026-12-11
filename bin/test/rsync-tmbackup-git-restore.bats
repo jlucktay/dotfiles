@@ -6,34 +6,34 @@ load "test_helper/bats-support/load"
 
 	setup() {
 	# Set up the SUT in its own per-test temporary directory
-	source_dir="$(cd "$(dirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
+	source_dir="$(cd "$(gdirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
 	test_temp_dir="$(temp_make)"
-	cp "$source_dir/../executable_rsync-tmbackup-git-restore.sh" "$test_temp_dir/rsync-tmbackup-git-restore.sh"
-	chmod u+x "$test_temp_dir/rsync-tmbackup-git-restore.sh"
+	gcp "$source_dir/../executable_rsync-tmbackup-git-restore.sh" "$test_temp_dir/rsync-tmbackup-git-restore.sh"
+	gchmod u+x "$test_temp_dir/rsync-tmbackup-git-restore.sh"
 
-	# Create some directories before we mock out 'mkdir'
-	mkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/.git"
-	mkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/submodule-one/.git"
-	mkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/submodule-two/.git"
-	mkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-2/.git"
-	mkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-2/submodule/.git"
-	mkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-3/.git"
+	# Create some directories before 'gmkdir' is mocked out
+	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/.git"
+	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/submodule-one/.git"
+	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-1/submodule-two/.git"
+	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-2/.git"
+	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-2/submodule/.git"
+	gmkdir -p "$test_temp_dir/mnt/backup/git/host/user/repo-3/.git"
 
-	# Mock the 'mkdir' command
+	# Mock the 'gmkdir' command
 	mock_mkdir=$(mock_create)
-	ln -s "$mock_mkdir" "$test_temp_dir/mkdir"
+	gln -s "$mock_mkdir" "$test_temp_dir/gmkdir"
 	# shellcheck disable=SC2016
 	mock_set_side_effect "$mock_mkdir" 'echo "mkdir: $2"'
 
 	# Mock the 'rsync' command
 	mock_rsync=$(mock_create)
-	ln -s "$mock_rsync" "$test_temp_dir/rsync"
+	gln -s "$mock_rsync" "$test_temp_dir/rsync"
 	# shellcheck disable=SC2016
 	mock_set_side_effect "$mock_rsync" 'echo "rsync:  $8 $9"'
 
 	# Mock the 'git' command
 	mock_git=$(mock_create)
-	ln -s "$mock_git" "$test_temp_dir/git"
+	gln -s "$mock_git" "$test_temp_dir/git"
 
 	git_status_porcelain=$(
 		printf "%s\n%s\n" \

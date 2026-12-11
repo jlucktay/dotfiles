@@ -13,7 +13,7 @@ main() {
 	command -v jq &> /dev/null || pass_with_warning "jq is not installed"
 
 	local input
-	input=$(cat) || pass_with_warning "could not read the hook input"
+	input=$(gcat) || pass_with_warning "could not read the hook input"
 
 	jq --compact-output '
 		def first_person: "\\b(?:(?:I|we)(?:[\u0027\u2019](?:d|m|ll|ve|re))?|me|my|mine|myself|us|our|ours|ourselves)\\b";
