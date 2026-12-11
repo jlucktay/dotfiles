@@ -10,7 +10,7 @@ I squash-merge almost everywhere, so a merged worktree branch's commits are neve
 That refusal says nothing about whether work would be lost, so don't make a call you expect to be refused, and don't compare files to find out.
 A branch fast-forwarded instead of merged through a PR, and a worktree with initialised submodules, each take extra checks and their own removal, given in the sections after these checks.
 
-When I've asked for a worktree to be removed, check these first, running each as a separate plain command because compound commands can be refused inside a worktree:
+When I've asked for a worktree to be removed, check these first:
 
 1. `git status --short` prints nothing.
   In a worktree with [initialised submodules](#submodules), run `git status --short --ignore-submodules=none`, because a submodule's `ignore` setting can hide its changes from the plain form.
