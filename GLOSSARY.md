@@ -55,3 +55,17 @@ _Avoid_: g-name, prefixed tool, gnubin name
 **Plain name**:
 A tool's unprefixed name, which on a **Machine** resolves to the macOS build rather than the GNU one.
 _Avoid_: Portable name
+
+## Agent safeguards
+
+**Agent worktree**:
+A worktree an agent creates for one task, on its own branch, under the repository's `.claude/worktrees/`.
+_Avoid_: Claude worktree, scratch checkout
+
+**Landing guard**:
+The check, scoped to this repository, that refuses any agent action which would put a change on `main` outside a squash-merged pull request.
+_Avoid_: The hook, guard-landing
+
+**Git checkpoint**:
+The check on every **Machine** that asks the user before an agent's action reaches shared history (a commit anywhere but an **Agent worktree**'s own branch, a push to a default branch, opening or merging a pull request) and refuses force pushes.
+_Avoid_: The hook, git guard, commit hook
