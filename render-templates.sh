@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if (($# == 0)); then
-	exit 0
-fi
+(($# > 0)) || exit 0
 
 work_dir="$(gmktemp --directory --tmpdir render-templates.XXXXXX)"
 trap 'grm --force --recursive -- "$work_dir"' EXIT

@@ -33,13 +33,14 @@ template_with() {
 	assert_output --partial 'map has no entry for key "name"'
 }
 
-@test "a template that reads 1Password renders without calling the 1Password CLI" {
-	gmkdir tripwire
+@test "a template that reads 1Password renders without calling the 1Password CLI, whatever the chezmoi config says" {
+	gmkdir --parents tripwire home/.config/chezmoi
 	template_with tripwire/op '#!/bin/sh' 'gtouch "${0%/*}/op-was-called"' 'exit 1'
 	gchmod +x tripwire/op
+	jq --null-input --arg op "$test_temp_dir/tripwire/op" '{onepassword: {command: $op}}' > home/.config/chezmoi/chezmoi.json
 	template_with dot_terraformrc.tmpl 'token = "{{ onepasswordRead "op://Personal/Terraform/token" "my.1password.com" }}"' 'work = "{{ onepasswordRead "op://Private/Terraform/token" "ovotech.1password.com" | trim }}"'
 
-	PATH="$test_temp_dir/tripwire:$PATH" run "$check" dot_terraformrc.tmpl
+	HOME="$test_temp_dir/home" XDG_CONFIG_HOME="$test_temp_dir/home/.config" PATH="$test_temp_dir/tripwire:$PATH" run "$check" dot_terraformrc.tmpl
 
 	assert_success
 	assert_output ''
