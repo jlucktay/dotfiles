@@ -79,3 +79,13 @@ run_hook() {
 	assert_failure
 	assert_line --regexp '^FAIL +non-compliant +wrong-expectation +- +I +I '
 }
+
+@test "the test set runner refuses an empty test set" {
+	echo '[]' > "$test_temp_dir/cases.json"
+
+	run --separate-stderr "$cases_runner" "$test_temp_dir/cases.json"
+
+	assert_failure 2
+	assert_output ''
+	assert_regex "$stderr" 'first-person-feedback-cases\.sh: .*empty'
+}

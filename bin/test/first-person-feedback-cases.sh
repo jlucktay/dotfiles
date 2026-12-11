@@ -17,6 +17,10 @@ main() {
 		echo >&2 "$script_name: cannot read the test set '$cases' as a JSON array"
 		exit 2
 	}
+	[[ -n $case_lines ]] || {
+		echo >&2 "$script_name: the test set '$cases' is empty"
+		exit 2
+	}
 
 	# shellcheck disable=SC2059 # the format string is a constant
 	printf "$row_format" STATUS KIND CASE EXPECTED ACTUAL IDEAL MEETS-IDEAL
@@ -26,16 +30,16 @@ main() {
 		response=$("$hook" <<< "$input")
 
 		row=$(jq --slurp --raw-output --argjson case "$case_json" '
-			def words: if length == 0 then "-" else join(",") end;
+			def display_list: if length == 0 then "-" else join(",") end;
 
 			[.[0].hookSpecificOutput.additionalContext // "" | scan("\"([^\"]+)\"") | .[0]] as $actual
 			| [
 				(if $actual == $case.expected then "pass" else "FAIL" end),
 				$case.kind,
 				$case.name,
-				($case.expected | words),
-				($actual | words),
-				($case.ideal | words),
+				($case.expected | display_list),
+				($actual | display_list),
+				($case.ideal | display_list),
 				(if $actual == $case.ideal then "yes" else "no" end)
 			]
 			| join("\t")
