@@ -129,11 +129,16 @@
           }
         ]
       }
-    {{ if $ovo -}}
     ],
     "Stop": [
       {
         "hooks": [
+          {
+            "type": "command",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/first-person-feedback.sh",
+            "async": true
+          {{ if $ovo -}}
+          },
           {
             "type": "command",
             "command": "/usr/local/bin/aicodemetricsd",
@@ -144,10 +149,10 @@
               "stdin"
             ],
             "timeout": 10
+          {{ end -}}
           }
         ]
       }
-    {{ end -}}
     ]
   },
   "worktree": {

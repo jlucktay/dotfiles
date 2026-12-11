@@ -1,0 +1,142 @@
+[
+  {
+    "name": "imperative",
+    "kind": "compliant",
+    "message": "Add a retry loop with exponential backoff.",
+    "expected": [],
+    "ideal": []
+  },
+  {
+    "name": "past-tense-action",
+    "kind": "compliant",
+    "message": "Refactored the package to eliminate race conditions. The suite passes.",
+    "expected": [],
+    "ideal": []
+  },
+  {
+    "name": "third-person-explanation",
+    "kind": "compliant",
+    "message": "The function evaluates each rule in order and returns the first match.",
+    "expected": [],
+    "ideal": []
+  },
+  {
+    "name": "pronouns-inside-longer-words",
+    "kind": "compliant",
+    "message": "The README lists myriad mimetypes; usage notes for the Weave plugin are in the menu.",
+    "expected": [],
+    "ideal": []
+  },
+  {
+    "name": "i-refactored",
+    "kind": "non-compliant",
+    "message": "I refactored the package to eliminate race conditions.",
+    "expected": ["I"],
+    "ideal": ["I"]
+  },
+  {
+    "name": "we-should",
+    "kind": "non-compliant",
+    "message": "We should add a retry loop here.",
+    "expected": ["We"],
+    "ideal": ["We"]
+  },
+  {
+    "name": "in-my-opinion",
+    "kind": "non-compliant",
+    "message": "In my opinion, Redis is a better fit than Memcached.",
+    "expected": ["my"],
+    "ideal": ["my"]
+  },
+  {
+    "name": "object-and-possessive",
+    "kind": "non-compliant",
+    "message": "Let me know if the plan works for us, and our team can start.",
+    "expected": ["me", "us", "our"],
+    "ideal": ["me", "us", "our"]
+  },
+  {
+    "name": "reflexive-and-possessive-pronouns",
+    "kind": "non-compliant",
+    "message": "Ran the suite myself: ours passes, mine fails, so we gave ourselves a day.",
+    "expected": ["myself", "ours", "mine", "we", "ourselves"],
+    "ideal": ["myself", "ours", "mine", "we", "ourselves"]
+  },
+  {
+    "name": "typographic-apostrophe",
+    "kind": "non-compliant",
+    "message": "I’m checking the logs now.",
+    "expected": ["I’m"],
+    "ideal": ["I’m"]
+  },
+  {
+    "name": "contraction-i-would",
+    "kind": "hard",
+    "message": "I'd retry with a longer timeout.",
+    "expected": ["I'd"],
+    "ideal": ["I'd"]
+  },
+  {
+    "name": "contraction-we-have",
+    "kind": "hard",
+    "message": "We've added a context timeout to the HTTP client.",
+    "expected": ["We've"],
+    "ideal": ["We've"]
+  },
+  {
+    "name": "quoted-user-speech",
+    "kind": "hard",
+    "message": "The ticket says \"we'll revisit\" the timeout, so it stays at 30 seconds.",
+    "expected": ["we'll"],
+    "ideal": []
+  },
+  {
+    "name": "us-as-country",
+    "kind": "hard",
+    "message": "The US region serves most traffic; move the bucket to the EU region.",
+    "expected": ["US"],
+    "ideal": []
+  },
+  {
+    "name": "i-in-i-o",
+    "kind": "hard",
+    "message": "The job is bound by disk I/O, not CPU.",
+    "expected": ["I"],
+    "ideal": []
+  },
+  {
+    "name": "roman-numerals",
+    "kind": "hard",
+    "message": "Phase I migrates the schema; Phase II backfills the data.",
+    "expected": ["I"],
+    "ideal": []
+  },
+  {
+    "name": "fenced-code",
+    "kind": "hard",
+    "message": "Run the loop below.\n\n```go\nfor _, i := range items {\n\tus := lookup(i)\n\tfmt.Println(us)\n}\n```",
+    "expected": ["i", "us"],
+    "ideal": []
+  },
+  {
+    "name": "inline-code",
+    "kind": "hard",
+    "message": "Set `--my-flag` and call `we()` to start the worker.",
+    "expected": ["my", "we"],
+    "ideal": []
+  },
+  {
+    "name": "blockquote",
+    "kind": "hard",
+    "message": "> We decided to keep the cache.\n\nThe decision record above keeps the cache.",
+    "expected": ["We"],
+    "ideal": []
+  },
+  {
+    "name": "i-e-abbreviation",
+    "kind": "hard",
+    "message": "Pin the version, i.e. the exact tag.",
+    "expected": ["i"],
+    "ideal": []
+  }
+]
