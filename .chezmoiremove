@@ -2,3 +2,4 @@ AGENTS.md
 .claude/hooks/link-worktree-memory.sh
 .config/profile.d/417.func.profile-switch.sh
 bin/profile-switch.sh
+.gemini/rules
