@@ -4,3 +4,4 @@ AGENTS.md
 bin/profile-switch.sh
 .gemini/rules
 .config/_agents/rules/working-preferences.md
+.config/_agents/rules/squash-merged-worktrees.md
