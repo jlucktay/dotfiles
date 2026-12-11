@@ -1,12 +1,12 @@
 [
   {
     "id": "atlassian@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/atlassian/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/atlassian/6bdc39901521",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-11-27T15:50:20.793Z",
+    "lastUpdated": "2026-12-11T19:23:52.220Z",
     "mcpServers": {
       "atlassian": {
         "type": "http",
@@ -37,12 +37,12 @@
   },
   {
     "id": "data-eng@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/data-eng/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/data-eng/6bdc39901521",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-11-27T15:50:20.783Z",
+    "lastUpdated": "2026-12-11T19:23:52.111Z",
     "projectEnabled": false
   },
   {
@@ -70,12 +70,12 @@
   },
   {
     "id": "datahub@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/datahub/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/datahub/6bdc39901521",
     "installedAt": "2026-11-19T13:31:19.875Z",
-    "lastUpdated": "2026-11-27T15:50:20.782Z",
+    "lastUpdated": "2026-12-11T19:23:52.115Z",
     "mcpServers": {
       "datahub": {
         "type": "http",
@@ -86,22 +86,22 @@
   },
   {
     "id": "design@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/design/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/design/6bdc39901521",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-11-27T15:50:20.798Z",
+    "lastUpdated": "2026-12-11T19:23:52.229Z",
     "projectEnabled": false
   },
   {
     "id": "devops@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/devops/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/devops/6bdc39901521",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-11-27T15:50:20.791Z",
+    "lastUpdated": "2026-12-11T19:23:52.216Z",
     "mcpServers": {
       "datadog": {
         "type": "http",
@@ -129,22 +129,22 @@
   },
   {
     "id": "frontend@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/frontend/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/frontend/6bdc39901521",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-11-27T15:50:20.784Z",
+    "lastUpdated": "2026-12-11T19:23:52.160Z",
     "projectEnabled": false
   },
   {
     "id": "ovo-core@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/ovo-core/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/ovo-core/6bdc39901521",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-11-27T15:50:20.811Z",
+    "lastUpdated": "2026-12-11T19:23:52.257Z",
     "mcpServers": {
       "repo-context": {
         "command": "node",
@@ -173,22 +173,22 @@
   },
   {
     "id": "product-assessment@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-assessment/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-assessment/6bdc39901521",
     "installedAt": "2026-11-24T09:48:31.923Z",
-    "lastUpdated": "2026-11-27T15:50:20.784Z",
+    "lastUpdated": "2026-12-11T19:23:52.113Z",
     "projectEnabled": false
   },
   {
     "id": "product-process@ovo-claude-plugins",
-    "version": "4b157deba7e9",
+    "version": "6bdc39901521",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-process/4b157deba7e9",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-process/6bdc39901521",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-11-27T15:50:20.802Z",
+    "lastUpdated": "2026-12-11T19:23:52.241Z",
     "projectEnabled": false
   },
   {
@@ -210,5 +210,77 @@
     "installedAt": "2026-09-09T15:10:40.922Z",
     "lastUpdated": "2026-09-09T15:10:40.922Z",
     "projectEnabled": false
+  },
+  {
+    "id": "ovo-content-designer@synced",
+    "version": "unknown",
+    "scope": "synced",
+    "enabled": true,
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-content-designer"
+  },
+  {
+    "id": "ovo-archetypes@synced",
+    "version": "unknown",
+    "scope": "synced",
+    "enabled": true,
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-archetypes"
+  },
+  {
+    "id": "ovo-brand-guidelines@synced",
+    "version": "unknown",
+    "scope": "synced",
+    "enabled": true,
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-brand-guidelines"
+  },
+  {
+    "id": "ovo-accessibility-auditor@synced",
+    "version": "unknown",
+    "scope": "synced",
+    "enabled": true,
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-accessibility-auditor"
+  },
+  {
+    "id": "ovo-presentation@synced",
+    "version": "unknown",
+    "scope": "synced",
+    "enabled": true,
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-presentation"
+  },
+  {
+    "id": "cc-plugin-agents-md@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "hasUserConfig": true
+  },
+  {
+    "id": "cc-plugin-plugin-authoring@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true
+  },
+  {
+    "id": "cc-plugin-privacy@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true
+  },
+  {
+    "id": "cc-plugin-sec-default@builtin",
+    "version": "unknown",
+    "scope": "managed",
+    "enabled": true
+  },
+  {
+    "id": "cc-plugin-telemetry@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true
+  },
+  {
+    "id": "cc-plugin-you-should-know@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": false
   }
 ]

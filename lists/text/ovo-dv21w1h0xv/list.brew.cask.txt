@@ -1,5 +1,4 @@
 1password-cli
-anki
 antigravity-cli
 claude-code
 font-jetbrains-mono
@@ -11,5 +10,4 @@ itsycal
 microsoft-teams
 rancher
 stats
-super-productivity
 zoom

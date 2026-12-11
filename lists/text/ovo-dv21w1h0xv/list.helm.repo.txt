@@ -8,10 +8,6 @@
     "url": "https://argoproj.github.io/argo-helm"
   },
   {
-    "name": "bitnami",
-    "url": "https://charts.bitnami.com/bitnami"
-  },
-  {
     "name": "headlamp",
     "url": "https://kubernetes-sigs.github.io/headlamp/"
   },

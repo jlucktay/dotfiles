@@ -1,12 +1,5 @@
-annotated-types==0.8.0
 certifi==2026.11.20
 cffi==2.1.1
 ndiff==7.993
-numpy==2.5.5
-pip==26.2.2
+pip==26.3
 pycparser==3.12
-pydantic_core==2.50.5
-pydantic==2.14.4
-rpds-py==2026.9.1
-typing_extensions==4.16.0
-typing-inspection==0.4.5
