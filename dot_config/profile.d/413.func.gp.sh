@@ -4,9 +4,20 @@ if command -v git &> /dev/null && command -v rg &> /dev/null && command -v gawk 
 		local -
 		set -o pipefail
 
+		local dotfiles=false direct_url
+		direct_url=$(git remote get-url direct 2> /dev/null) || true
+		[[ $direct_url == *github.com-dotfiles-direct:* ]] && dotfiles=true
+
+		local wip_range="origin/HEAD.."
+
+		if $dotfiles; then
+			wip_range="origin/main..main"
+		fi
+
 		local git_log_head
-		if ! git_log_head=$(git log --oneline origin/HEAD..); then
+		if ! git_log_head=$(git log --oneline "$wip_range"); then
 			echo "If 'origin/HEAD' is MIA, try running \`git remote set-head origin --auto\`."
+
 			return 1
 		fi
 
@@ -19,6 +30,12 @@ if command -v git &> /dev/null && command -v rg &> /dev/null && command -v gawk 
 			echo "$git_wip"
 
 			return 1
+		fi
+
+		if $dotfiles; then
+			git push direct main && git fetch origin
+
+			return
 		fi
 
 		git push "$@"
