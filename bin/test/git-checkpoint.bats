@@ -33,11 +33,19 @@ run_hook() {
 	run --separate-stderr "$hook" <<< "$input"
 }
 
-assert_asked() {
+assert_decided() {
 	assert_success
-	assert_equal "$(jq --raw-output '.hookSpecificOutput.permissionDecision' <<< "$output")" ask
+	assert_equal "$(jq --raw-output '.hookSpecificOutput.permissionDecision' <<< "$output")" "$1"
 	assert_equal "$(jq --raw-output '.hookSpecificOutput.hookEventName' <<< "$output")" PreToolUse
-	assert_regex "$(jq --raw-output '.hookSpecificOutput.permissionDecisionReason' <<< "$output")" 'git commit'
+	assert_regex "$(jq --raw-output '.hookSpecificOutput.permissionDecisionReason' <<< "$output")" "$2"
+}
+
+assert_asked() {
+	assert_decided ask "${1:-git commit}"
+}
+
+assert_denied() {
+	assert_decided deny "$1"
 }
 
 assert_allowed() {
@@ -57,7 +65,7 @@ assert_allowed() {
 	git -C "$repo" switch --quiet --create feature
 	local command
 
-	for command in 'git status' 'git log --oneline' 'git push origin main' 'git merge feature' 'git commit-tree HEAD^{tree} -m x' 'git log --grep commit'; do
+	for command in 'git status' 'git log --oneline' 'git merge feature' 'git commit-tree HEAD^{tree} -m x' 'git log --grep commit'; do
 		run_hook "$command"
 
 		assert_allowed
@@ -186,7 +194,141 @@ assert_allowed() {
 	git -C "$repo" switch --quiet --create feature
 	local command
 
-	for command in 'echo "git commit --message x"' "gh pr create --body 'run git commit; then push'" $'gh pr create --body-file - <<\'EOF\'\ngit commit --message x\nEOF'; do
+	for command in 'echo "git commit --message x"' "gh issue comment 1 --body 'run git commit; then push'" $'gh issue comment 1 --body-file - <<\'EOF\'\ngit commit --message x\nEOF'; do
+		run_hook "$command"
+
+		assert_allowed
+	done
+}
+
+@test "a bare push asks first on the default branch and passes silently on any other" {
+	run_hook 'git push'
+	assert_asked 'git push'
+	assert_output --partial "'main'"
+
+	git -C "$repo" switch --quiet --create feature
+
+	run_hook 'git push'
+	assert_allowed
+	assert_equal "$stderr" ''
+}
+
+@test "a push whose refspec updates the default branch asks first from any branch" {
+	git -C "$repo" switch --quiet --create feature
+	local refspec
+
+	for refspec in main HEAD:main :main feature:refs/heads/main 'refs/heads/*:refs/heads/*'; do
+		run_hook "git push origin $refspec"
+
+		assert_asked 'git push'
+	done
+
+	for refspec in feature HEAD main:feature; do
+		run_hook "git push origin $refspec"
+
+		assert_allowed
+	done
+}
+
+@test "git -C decides which repository's default branch a push is checked against" {
+	run_hook "git -C $repo push origin HEAD:main" "$test_temp_dir"
+	assert_asked 'git push'
+
+	run_hook "git -C $repo push" "$test_temp_dir"
+	assert_asked 'git push'
+}
+
+@test "a push is checked against the remote's HEAD, not a fixed name" {
+	git -C "$repo" update-ref refs/remotes/origin/trunk HEAD
+	git -C "$repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk
+
+	run_hook 'git push origin HEAD:trunk'
+	assert_asked 'git push'
+	assert_output --partial "'trunk'"
+
+	run_hook 'git push origin HEAD:main'
+	assert_allowed
+}
+
+@test "a push asks first when the remote's default branch is unset" {
+	git -C "$repo" switch --quiet --create feature
+	git -C "$repo" symbolic-ref --delete refs/remotes/origin/HEAD
+
+	run_hook 'git push origin feature'
+
+	assert_asked 'git push'
+	assert_output --partial 'git remote set-head origin'
+}
+
+@test "a push to a URL asks first without suggesting git remote set-head" {
+	git -C "$repo" switch --quiet --create feature
+
+	run_hook 'git push https://github.com/example/project.git feature'
+
+	assert_asked 'git push'
+	refute_output --partial 'set-head'
+}
+
+@test "pushing every branch asks first, and pushing only tags passes silently" {
+	git -C "$repo" switch --quiet --create feature
+	local flag
+
+	for flag in --all --mirror --branches; do
+		run_hook "git push $flag origin"
+
+		assert_asked 'git push'
+		assert_output --partial "$flag"
+	done
+
+	run_hook 'git push --tags origin'
+	assert_allowed
+}
+
+@test "a force push is refused on any branch" {
+	git -C "$repo" switch --quiet --create feature
+	local command
+
+	for command in 'git push --force' 'git push -f origin feature' 'git push -uf origin feature' 'git push --force-with-lease' 'git push --force-with-lease=feature origin feature' 'git push origin +feature' 'git push origin +HEAD:main'; do
+		run_hook "$command"
+
+		assert_denied 'force'
+	done
+}
+
+@test "a force push is refused even after an earlier action in the same command asks first" {
+	local command
+
+	for command in 'git commit --message x && git push --force origin feature' 'git push origin HEAD:main; git push -f origin feature' 'gh pr create --fill && git push origin +feature'; do
+		run_hook "$command"
+
+		assert_denied 'force'
+	done
+}
+
+@test "opening or merging a pull request asks first" {
+	local command
+
+	for command in 'gh pr create --fill' 'gh pr new --title x --body y' 'gh pr merge 61 --squash' '/opt/homebrew/bin/gh pr merge --auto' 'git push origin feature && gh pr create --fill'; do
+		run_hook "$command"
+
+		assert_asked 'gh pr'
+	done
+}
+
+@test "a repository flag before or after pr does not hide opening or merging a pull request" {
+	local command
+
+	for command in 'gh -R owner/repo pr create --fill' 'gh --repo owner/repo pr merge 61' 'gh --repo=owner/repo pr new' 'gh pr -R owner/repo merge 61' 'gh pr --repo owner/repo create'; do
+		run_hook "$command"
+
+		assert_asked 'gh pr'
+	done
+}
+
+@test "other pull request commands pass silently" {
+	local command
+
+	for command in 'gh pr view 61' 'gh pr list --state open' 'gh pr checks 61' 'gh pr diff 61' 'gh issue create --title "gh pr merge"'; do
 		run_hook "$command"
 
 		assert_allowed
