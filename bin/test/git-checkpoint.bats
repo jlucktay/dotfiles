@@ -22,6 +22,7 @@ setup() {
 }
 
 teardown() {
+	gchmod --recursive u+w "$test_temp_dir"
 	temp_del "$test_temp_dir"
 }
 

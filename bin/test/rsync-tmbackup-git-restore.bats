@@ -79,6 +79,7 @@ load "test_helper/bats-support/load"
 }
 
 	teardown() {
+	gchmod --recursive u+w "$test_temp_dir"
 	temp_del "$test_temp_dir"
 }
 
