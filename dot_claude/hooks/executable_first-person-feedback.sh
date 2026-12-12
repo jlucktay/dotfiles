@@ -1,8 +1,36 @@
 #!/usr/bin/env bash
-# Claude Code Stop hook: names the first-person pronouns in Claude's last message as feedback for the turns that follow, without blocking the stop.
+# Claude Code Stop hook: names the first-person pronouns in Claude's last reply and in the last turn's thinking as feedback for the turns that follow, without blocking the stop.
+# shellcheck disable=SC2016 # the single-quoted strings are jq programs, and jq expands their $ names
 set -uo pipefail
 
 script_name=${BASH_SOURCE[0]##*/}
+
+readonly word_defs='
+	def first_person: "\\b(?:(?:I|we)(?:[\u0027\u2019](?:d|m|ll|ve|re))?|me|my|mine|myself|us|our|ours|ourselves)\\b";
+	def strip_code_spans: gsub("(?<fence>`+)[\\s\\S]*?\\k<fence>"; " ");
+	def first_person_words: [strings | strip_code_spans | match(first_person; "gi").string] | reduce .[] as $word ([]; if any(.[]; . == $word) then . else . + [$word] end);
+'
+
+readonly last_turn_thinking_words='
+	def human_prompt: .type == "user" and (.message.content | type) == "string";
+
+	. as $entries
+	| (map(human_prompt) | rindex(true) // -1) as $start
+	| [$entries[$start + 1:][] | select(.type == "assistant") | .message.content[]? | select(.type == "thinking") | .thinking]
+	| join("\n")
+	| first_person_words
+'
+
+readonly feedback='
+	((.last_assistant_message // "") | first_person_words) as $reply
+	| select(($reply + $thinking) | length > 0)
+	| [
+		(if ($reply | length) > 0 then "The last reply used first-person words: \($reply | map(@json) | join(", "))." else empty end),
+		(if ($thinking | length) > 0 then "The thinking in the last turn used first-person words: \($thinking | map(@json) | join(", "))." else empty end),
+		"Write later replies and thinking without first-person pronouns."
+	]
+	| {hookSpecificOutput: {hookEventName: "Stop", additionalContext: join(" ")}}
+'
 
 pass_with_warning() {
 	echo >&2 "$script_name: $1; passing"
@@ -12,23 +40,15 @@ pass_with_warning() {
 main() {
 	command -v jq &> /dev/null || pass_with_warning "jq is not installed"
 
-	local input
+	local input transcript thinking='[]'
 	input=$(gcat) || pass_with_warning "could not read the hook input"
+	transcript=$(jq --raw-output '.transcript_path // empty' <<< "$input" 2> /dev/null) || pass_with_warning "could not parse the hook input as JSON"
 
-	jq --compact-output '
-		def first_person: "\\b(?:(?:I|we)(?:[\u0027\u2019](?:d|m|ll|ve|re))?|me|my|mine|myself|us|our|ours|ourselves)\\b";
-		def strip_code_spans: gsub("(?<fence>`+)[\\s\\S]*?\\k<fence>"; " ");
+	if [[ -n $transcript && -r $transcript ]]; then
+		thinking=$(jq --slurp --compact-output "$word_defs $last_turn_thinking_words" "$transcript" 2> /dev/null) || thinking='[]'
+	fi
 
-		[(.last_assistant_message // "") | strings | strip_code_spans | match(first_person; "gi").string]
-		| reduce .[] as $word ([]; if any(.[]; . == $word) then . else . + [$word] end)
-		| select(length > 0)
-		| {
-			hookSpecificOutput: {
-				hookEventName: "Stop",
-				additionalContext: "The last message used first-person words: \(map(@json) | join(", ")). Write later messages without first-person pronouns."
-			}
-		}
-	' <<< "$input" 2> /dev/null || pass_with_warning "could not parse the hook input as JSON"
+	jq --compact-output --argjson thinking "$thinking" "$word_defs $feedback" <<< "$input" 2> /dev/null || pass_with_warning "could not parse the hook input as JSON"
 }
 
 main "$@"
