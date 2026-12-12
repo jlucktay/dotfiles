@@ -260,6 +260,15 @@ assert_allowed() {
 	assert_output --partial 'git remote set-head origin'
 }
 
+@test "a push to a URL asks first without suggesting git remote set-head" {
+	git -C "$repo" switch --quiet --create feature
+
+	run_hook 'git push https://github.com/example/project.git feature'
+
+	assert_asked 'git push'
+	refute_output --partial 'set-head'
+}
+
 @test "pushing every branch asks first, and pushing only tags passes silently" {
 	git -C "$repo" switch --quiet --create feature
 	local flag

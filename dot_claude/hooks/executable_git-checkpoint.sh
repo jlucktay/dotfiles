@@ -64,7 +64,11 @@ check_push() {
 	fi
 
 	if ! default_branch=$(gitcmd_default_branch "$dir" "$gitcmd_push_remote"); then
-		ask "'git push' to '$gitcmd_push_remote': refs/remotes/$gitcmd_push_remote/HEAD is unset, so the push counts as one to the default branch; confirm the push, or run 'git remote set-head $gitcmd_push_remote --auto' to record the default."
+		if git -C "$dir" remote get-url "$gitcmd_push_remote" &> /dev/null; then
+			ask "'git push' to '$gitcmd_push_remote': refs/remotes/$gitcmd_push_remote/HEAD is unset, so the push counts as one to the default branch; confirm the push, or run 'git remote set-head $gitcmd_push_remote --auto' to record the default."
+		else
+			ask "'git push' to '$gitcmd_push_remote' names no configured remote, so its default branch is unknown and the push counts as one to it; confirm the push."
+		fi
 
 		return
 	fi
