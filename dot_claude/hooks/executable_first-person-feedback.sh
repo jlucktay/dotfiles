@@ -17,8 +17,9 @@ main() {
 
 	jq --compact-output '
 		def first_person: "\\b(?:(?:I|we)(?:[\u0027\u2019](?:d|m|ll|ve|re))?|me|my|mine|myself|us|our|ours|ourselves)\\b";
+		def strip_code_spans: gsub("(?<fence>`+)[\\s\\S]*?\\k<fence>"; " ");
 
-		[(.last_assistant_message // "") | strings | match(first_person; "gi").string]
+		[(.last_assistant_message // "") | strings | strip_code_spans | match(first_person; "gi").string]
 		| reduce .[] as $word ([]; if any(.[]; . == $word) then . else . + [$word] end)
 		| select(length > 0)
 		| {
