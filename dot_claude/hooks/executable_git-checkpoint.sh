@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code PreToolUse hook on the Bash tool: asks before an agent's git action reaches shared history, and refuses force pushes.
+# Claude Code PreToolUse hook on the Bash tool: asks before an agent's action reaches shared history, and refuses force pushes.
 set -uo pipefail
 
 script_name=${BASH_SOURCE[0]##*/}
@@ -11,11 +11,11 @@ source "${BASH_SOURCE[0]%/*}/lib/git-command.sh" || {
 	exit 0
 }
 
-declare -A asked_reason=()
+declare -A ask_counts=()
 
 # Records a prompt for main to raise once every segment is checked, so a later segment's deny still wins.
 ask() {
-	((++asked_reason[$1]))
+	((++ask_counts[$1]))
 }
 
 deny() {
@@ -147,14 +147,14 @@ main() {
 	gitcmd_read_bash_input
 	gitcmd_each_command "$gitcmd_cwd" "$gitcmd_command" check_segment
 
-	if [[ ${#asked_reason[@]} -ne 0 ]]; then
-		declare asked_reasons=""
+	if [[ ${#ask_counts[@]} -ne 0 ]]; then
+		local key ask_text=''
 
-		for key in "${!asked_reason[@]}"; do
-			printf -v asked_reasons "%s\n- [%dx] %s" "$asked_reasons" "${asked_reason[$key]}" "$key"
+		for key in "${!ask_counts[@]}"; do
+			printf -v ask_text "%s\n- [%dx] %s" "$ask_text" "${ask_counts[$key]}" "$key"
 		done
 
-		gitcmd_decide ask "Asked by $script_name:$asked_reasons"
+		gitcmd_decide ask "Asked by $script_name:$ask_text"
 	fi
 }
 
