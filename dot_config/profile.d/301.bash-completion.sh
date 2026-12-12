@@ -19,11 +19,11 @@
 # - $HOME/.local/share/bash-completion/completions/
 
 # Bash completion
-if [[ -r "${package_manager_prefix:?}/etc/profile.d/bash_completion.sh" ]]; then
+if [[ -r "${PACKAGE_MANAGER_PREFIX:?}/etc/profile.d/bash_completion.sh" ]]; then
 	# export BASH_COMPLETION_COMPAT_DIR="/usr/local/etc/bash_completion.d"
 
 	# shellcheck disable=SC1091
-	source "$package_manager_prefix/etc/profile.d/bash_completion.sh"
+	source "$PACKAGE_MANAGER_PREFIX/etc/profile.d/bash_completion.sh"
 fi
 
 # Kubernetes CLI, via mise.

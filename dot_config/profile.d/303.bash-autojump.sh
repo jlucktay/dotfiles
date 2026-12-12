@@ -1,5 +1,5 @@
 # Autojump!
-if test -r "${package_manager_prefix:?}/etc/profile.d/autojump.sh"; then
+if test -r "${PACKAGE_MANAGER_PREFIX:?}/etc/profile.d/autojump.sh"; then
 	# shellcheck disable=SC1091
-	source "${package_manager_prefix:?}/etc/profile.d/autojump.sh"
+	source "${PACKAGE_MANAGER_PREFIX:?}/etc/profile.d/autojump.sh"
 fi

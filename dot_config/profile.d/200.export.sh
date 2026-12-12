@@ -57,22 +57,22 @@ if [[ -f "$HOME/google-cloud-sdk/path.bash.inc" ]]; then
 fi
 
 # https://github.com/kward/shflags/issues/13#issuecomment-404684801
-prefix_path "${package_manager_prefix:?}/opt/gnu-getopt/bin"
+prefix_path "${PACKAGE_MANAGER_PREFIX:?}/opt/gnu-getopt/bin"
 
-prefix_path "$package_manager_prefix/opt/curl/bin"
-prefix_path "$package_manager_prefix/opt/libpq/bin"
-prefix_path "$package_manager_prefix/opt/make/libexec/gnubin"
-prefix_path "$package_manager_prefix/opt/openssl@1.1/bin" # https://formulae.brew.sh/formula/openssl@1.1
+prefix_path "$PACKAGE_MANAGER_PREFIX/opt/curl/bin"
+prefix_path "$PACKAGE_MANAGER_PREFIX/opt/libpq/bin"
+prefix_path "$PACKAGE_MANAGER_PREFIX/opt/make/libexec/gnubin"
+prefix_path "$PACKAGE_MANAGER_PREFIX/opt/openssl@1.1/bin" # https://formulae.brew.sh/formula/openssl@1.1
 prefix_path "$HOME/.rd/bin"
 
 # Homebrew.
-prefix_path "$package_manager_prefix/bin"
+prefix_path "$PACKAGE_MANAGER_PREFIX/bin"
 
 # Python v3.
-prefix_path "$package_manager_prefix/opt/python3/libexec/bin"
+prefix_path "$PACKAGE_MANAGER_PREFIX/opt/python3/libexec/bin"
 
 # Ruby.
-prefix_path "$package_manager_prefix/opt/ruby/bin"
+prefix_path "$PACKAGE_MANAGER_PREFIX/opt/ruby/bin"
 
 # pnpm.
 if mise which pnpm &> /dev/null; then
@@ -81,7 +81,7 @@ if mise which pnpm &> /dev/null; then
 fi
 
 # Rust.
-prefix_path "$package_manager_prefix/opt/rustup/bin"
+prefix_path "$PACKAGE_MANAGER_PREFIX/opt/rustup/bin"
 prefix_path "$HOME/.cargo/bin"
 
 # Scripts et al in my own '~/bin' directory.

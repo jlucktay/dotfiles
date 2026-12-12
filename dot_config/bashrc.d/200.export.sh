@@ -1,8 +1,8 @@
 ### Environment variables
 
 # If I have to edit something in a terminal window, I like using Nano. The up-to-date version from Homebrew if present.
-if test -x "${package_manager_prefix:?}/bin/nano"; then
-	export EDITOR="${package_manager_prefix:?}/bin/nano"
+if test -x "${PACKAGE_MANAGER_PREFIX:?}/bin/nano"; then
+	export EDITOR="${PACKAGE_MANAGER_PREFIX:?}/bin/nano"
 else
 	export EDITOR=/usr/bin/nano
 fi

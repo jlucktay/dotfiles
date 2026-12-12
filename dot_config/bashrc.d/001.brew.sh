@@ -12,4 +12,4 @@ eval "$eval_brew"
 unset eval_brew
 
 # If we start using other package managers on other non-macOS systems, we will have a way in available here.
-export package_manager_prefix="${HOMEBREW_PREFIX:-"/usr/local"}"
+export PACKAGE_MANAGER_PREFIX="${HOMEBREW_PREFIX:-"/usr/local"}"

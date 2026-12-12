@@ -60,9 +60,9 @@ if ! command -v starship &> /dev/null; then
 	### https://github.com/lyze/posh-git-sh/issues/42
 	### -> https://github.com/lyze/posh-git-sh/pull/61
 
-	if test -r "${package_manager_prefix:?}/opt/kube-ps1/share/kube-ps1.sh"; then
+	if test -r "${PACKAGE_MANAGER_PREFIX:?}/opt/kube-ps1/share/kube-ps1.sh"; then
 		# shellcheck disable=SC1091
-		source "${package_manager_prefix:?}/opt/kube-ps1/share/kube-ps1.sh"
+		source "${PACKAGE_MANAGER_PREFIX:?}/opt/kube-ps1/share/kube-ps1.sh"
 	fi
 
 	# I'm pretty sure kube-ps1 refers to this as 'cluster' when it should say 'context'.

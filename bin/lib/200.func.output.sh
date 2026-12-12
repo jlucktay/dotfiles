@@ -26,6 +26,7 @@ err() {
 	local err_date
 	err_date=$(gdate +'%Y-%m-%dT%H:%M:%S%z')
 	echo >&2 "[$err_date] $SCRIPT_NAME: $*"
+
 	exit 1
 }
 
