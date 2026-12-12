@@ -74,69 +74,259 @@
     "kind": "hard",
     "message": "I'd retry with a longer timeout.",
     "expected": ["I'd"],
-    "ideal": ["I'd"]
+    "ideal": ["I'd"],
+    "tradeoff": "none: a contraction of a first-person pronoun is always first person"
   },
   {
     "name": "contraction-we-have",
     "kind": "hard",
     "message": "We've added a context timeout to the HTTP client.",
     "expected": ["We've"],
-    "ideal": ["We've"]
+    "ideal": ["We've"],
+    "tradeoff": "none: a contraction of a first-person pronoun is always first person"
   },
   {
     "name": "quoted-user-speech",
     "kind": "hard",
     "message": "The ticket says \"we'll revisit\" the timeout, so it stays at 30 seconds.",
-    "expected": ["we'll"],
-    "ideal": []
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: text inside double quotes goes unflagged, since it quotes someone else, so first person smuggled into quotes slips through"
   },
   {
     "name": "us-as-country",
     "kind": "hard",
     "message": "The US region serves most traffic; move the bucket to the EU region.",
-    "expected": ["US"],
-    "ideal": []
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a pronoun written in all capitals goes unflagged, so an acronym is never taken for one"
   },
   {
     "name": "i-in-i-o",
     "kind": "hard",
     "message": "The job is bound by disk I/O, not CPU.",
-    "expected": ["I"],
-    "ideal": []
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a pronoun joined to another word by a slash or hyphen goes unflagged, so identifiers such as I/O are never taken for one"
   },
   {
     "name": "roman-numerals",
     "kind": "hard",
     "message": "Phase I migrates the schema; Phase II backfills the data.",
     "expected": ["I"],
-    "ideal": []
+    "ideal": [],
+    "tradeoff": "accepted false positive: no structural signal separates the numeral from the pronoun"
   },
   {
     "name": "fenced-code",
     "kind": "hard",
     "message": "Run the loop below.\n\n```go\nfor _, i := range items {\n\tus := lookup(i)\n\tfmt.Println(us)\n}\n```",
     "expected": [],
-    "ideal": []
+    "ideal": [],
+    "tradeoff": "accepted miss: words inside code go unflagged, since code is never the writer speaking"
   },
   {
     "name": "inline-code",
     "kind": "hard",
     "message": "Set `--my-flag` and call `we()` to start the worker.",
     "expected": [],
-    "ideal": []
+    "ideal": [],
+    "tradeoff": "accepted miss: words inside code go unflagged, since code is never the writer speaking"
   },
   {
     "name": "blockquote",
     "kind": "hard",
     "message": "> We decided to keep the cache.\n\nThe decision record above keeps the cache.",
-    "expected": ["We"],
-    "ideal": []
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a blockquote line goes unflagged, since it quotes someone else, so the writer's own words set as a blockquote slip through"
   },
   {
     "name": "i-e-abbreviation",
     "kind": "hard",
     "message": "Pin the version, i.e. the exact tag.",
-    "expected": ["i"],
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a lowercase i goes unflagged, since the pronoun is always written as a capital"
+  },
+  {
+    "name": "mine-as-verb",
+    "kind": "hard",
+    "message": "Mine the logs for timeout errors before the retro.",
+    "expected": ["Mine"],
+    "ideal": [],
+    "tradeoff": "accepted false positive: no structural signal separates the verb or noun from the pronoun"
+  },
+  {
+    "name": "unmarked-mention",
+    "kind": "hard",
+    "message": "The ban covers the words I, me and my in every reply.",
+    "expected": ["I", "me", "my"],
+    "ideal": [],
+    "tradeoff": "accepted false positive: an unmarked mention reads the same as a use, and backticks or double quotes mark a mention"
+  },
+  {
+    "name": "region-identifier",
+    "kind": "hard",
+    "message": "Deploy the bucket to us-east-1 before the cutover.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a pronoun joined to another word by a slash or hyphen goes unflagged, so identifiers such as us-east-1 are never taken for one"
+  },
+  {
+    "name": "url-path",
+    "kind": "hard",
+    "message": "The regional docs live at https://example.com/us/help for now.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a pronoun joined to another word by a slash or hyphen goes unflagged, so URL paths are never taken for one"
+  },
+  {
+    "name": "read-write-i-o",
+    "kind": "hard",
+    "message": "The disk sustains read/write I/O at 500 MB/s.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a pronoun joined to another word by a slash or hyphen goes unflagged, so identifiers such as I/O are never taken for one"
+  },
+  {
+    "name": "sentence-end",
+    "kind": "non-compliant",
+    "message": "If the rollout stalls, tell me.",
+    "expected": ["me"],
+    "ideal": ["me"]
+  },
+  {
+    "name": "semicolon-guard",
+    "kind": "non-compliant",
+    "message": "The suite passes for us; ship it.",
+    "expected": ["us"],
+    "ideal": ["us"]
+  },
+  {
+    "name": "lets-contraction",
+    "kind": "non-compliant",
+    "message": "Let's add a retry loop, and then let’s pin the version.",
+    "expected": ["Let's", "let’s"],
+    "ideal": ["Let's", "let’s"]
+  },
+  {
+    "name": "lets-verb",
+    "kind": "compliant",
+    "message": "The flag lets the worker skip the cache.",
+    "expected": [],
     "ideal": []
+  },
+  {
+    "name": "blockquote-later-line",
+    "kind": "hard",
+    "message": "The ticket's reporter wrote:\n\n  > Our cache misses spike at noon.\n\nThe spike lines up with the batch job.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a blockquote line goes unflagged, since it quotes someone else, so the writer's own words set as a blockquote slip through"
+  },
+  {
+    "name": "greater-than-mid-line",
+    "kind": "non-compliant",
+    "message": "Page when retries > 3, so the alert reaches us first.",
+    "expected": ["us"],
+    "ideal": ["us"]
+  },
+  {
+    "name": "blockquote-consecutive-lines",
+    "kind": "hard",
+    "message": "The incident note reads:\n> We kept the cache.\n> Our misses fell by half.\nThe numbers match the dashboard.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a blockquote line goes unflagged, since it quotes someone else, so the writer's own words set as a blockquote slip through"
+  },
+  {
+    "name": "blockquote-last-line",
+    "kind": "hard",
+    "message": "The reporter closed with:\n  > We can live with the delay.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a blockquote line goes unflagged, since it quotes someone else, so the writer's own words set as a blockquote slip through"
+  },
+  {
+    "name": "blockquote-neighbours-stay-apart",
+    "kind": "non-compliant",
+    "message": "Ask\n> quoted text\nme later.",
+    "expected": ["me"],
+    "ideal": ["me"]
+  },
+  {
+    "name": "blockquote-with-colon",
+    "kind": "hard",
+    "message": "The ticket says:\n> Note: we kept the cache.\nThe cache stays.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a blockquote line goes unflagged, since it quotes someone else, so the writer's own words set as a blockquote slip through"
+  },
+  {
+    "name": "blockquote-with-question-mark",
+    "kind": "hard",
+    "message": "The reporter asked:\n> Why? Our misses doubled.\nThe misses come from the batch job.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: a blockquote line goes unflagged, since it quotes someone else, so the writer's own words set as a blockquote slip through"
+  },
+  {
+    "name": "curly-quoted",
+    "kind": "hard",
+    "message": "The commit message reads “we fixed the cache”, which matches the diff.",
+    "expected": [],
+    "ideal": [],
+    "tradeoff": "accepted miss: text inside double quotes goes unflagged, since it quotes someone else, so first person smuggled into quotes slips through"
+  },
+  {
+    "name": "smuggled-into-quotes",
+    "kind": "hard",
+    "message": "The fix is what \"we\" agreed on last week.",
+    "expected": [],
+    "ideal": ["we"],
+    "tradeoff": "accepted miss: text inside double quotes goes unflagged, since it quotes someone else, so first person smuggled into quotes slips through"
+  },
+  {
+    "name": "quote-spans-one-line",
+    "kind": "non-compliant",
+    "message": "Set the panel to 5\" wide.\nI checked the \"layout\" section too.",
+    "expected": ["I"],
+    "ideal": ["I"]
+  },
+  {
+    "name": "text-after-closing-quote",
+    "kind": "non-compliant",
+    "message": "The ticket says \"revisit\", so I kept the timeout.",
+    "expected": ["I"],
+    "ideal": ["I"]
+  },
+  {
+    "name": "stray-quote-same-line",
+    "kind": "non-compliant",
+    "message": "Set the panel to 5\" wide, so I resized the grid.",
+    "expected": ["I"],
+    "ideal": ["I"]
+  },
+  {
+    "name": "stray-quote-then-straight-pair",
+    "kind": "non-compliant",
+    "message": "Set the panel to 5\" wide, so I checked the \"layout\" section.",
+    "expected": ["I"],
+    "ideal": ["I"]
+  },
+  {
+    "name": "stray-quote-then-curly-pair",
+    "kind": "non-compliant",
+    "message": "Set the panel to 5\" wide, so I resized the “grid”.",
+    "expected": ["I"],
+    "ideal": ["I"]
+  },
+  {
+    "name": "two-inch-marks",
+    "kind": "non-compliant",
+    "message": "Use 5\" panels, so I fit 7\" bezels.",
+    "expected": ["I"],
+    "ideal": ["I"]
   }
 ]
