@@ -88,6 +88,22 @@ make_dotfiles_clone() {
 	assert_equal "$(git -C "$github" rev-parse main)" "$published"
 }
 
+@test "in a dotfiles clone missing origin/main, gp stops with a hint to fetch origin" {
+	make_dotfiles_clone
+	git -C "$repo" commit --quiet --allow-empty --message 'Add a feature'
+	git -C "$repo" update-ref -d refs/remotes/origin/main
+	local published
+	published=$(git -C "$github" rev-parse main)
+
+	cd "$repo"
+	run gp
+
+	assert_failure
+	assert_output --partial "If 'origin/main' is MIA, try running \`git fetch origin\`."
+	refute_output --partial 'set-head'
+	assert_equal "$(git -C "$github" rev-parse main)" "$published"
+}
+
 @test "in any other repo, gp hands its arguments to git push, even when that repo has its own direct remote" {
 	git -C "$repo" remote add origin "$github"
 	git -C "$repo" fetch --quiet origin

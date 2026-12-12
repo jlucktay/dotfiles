@@ -9,14 +9,16 @@ if command -v git &> /dev/null && command -v rg &> /dev/null && command -v gawk 
 		[[ $direct_url == *github.com-dotfiles-direct:* ]] && dotfiles=true
 
 		local wip_range="origin/HEAD.."
+		local wip_hint="If 'origin/HEAD' is MIA, try running \`git remote set-head origin --auto\`."
 
 		if $dotfiles; then
 			wip_range="origin/main..main"
+			wip_hint="If 'origin/main' is MIA, try running \`git fetch origin\`."
 		fi
 
 		local git_log_head
 		if ! git_log_head=$(git log --oneline "$wip_range"); then
-			echo "If 'origin/HEAD' is MIA, try running \`git remote set-head origin --auto\`."
+			echo "$wip_hint"
 
 			return 1
 		fi
