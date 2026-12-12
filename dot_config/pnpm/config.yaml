@@ -17,3 +17,5 @@ globalPackagesConfig:
   permissions:
     better-sqlite3:
       build: true
+    puppeteer:
+      build: false
