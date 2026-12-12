@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Claude Code Stop hook: names the first-person pronouns in Claude's last reply and in the last turn's thinking as feedback for the turns that follow, without blocking the stop.
+# Claude Code Stop hook: names the first-person words in Claude's last reply and in the last turn's thinking as feedback for the turns that follow, without blocking the stop.
 # shellcheck disable=SC2016 # the single-quoted strings are jq programs, and jq expands their $ names
 set -uo pipefail
 
 script_name=${BASH_SOURCE[0]##*/}
 
 readonly word_defs='
-	def first_person: "\\b(?:(?:I|we)(?:[\u0027\u2019](?:d|m|ll|ve|re))?|me|my|mine|myself|us|our|ours|ourselves)\\b";
+	def first_person: "(?<![\\w/-])(?:(?:I|[Ww]e)(?:[\u0027\u2019](?:d|m|ll|ve|re))?|[Ll]et[\u0027\u2019]s|[Mm]e|[Mm]y|[Mm]ine|[Mm]yself|[Uu]s|[Oo]ur|[Oo]urs|[Oo]urselves)(?![\\w/-])";
+	def strip_blockquotes: gsub("(?:^|\n)[ \\t]*>[^\\n]*"; " ");
 	def strip_code_spans: gsub("(?<fence>`+)[\\s\\S]*?\\k<fence>"; " ");
-	def first_person_words: [strings | strip_code_spans | match(first_person; "gi").string] | reduce .[] as $word ([]; if any(.[]; . == $word) then . else . + [$word] end);
+	def strip_double_quotes: gsub("(?:(?<![^\\s(])\"(?=\\S)[^\"\\n]*(?<!\\s)\"|“[^“”\\n]*”)"; " ");
+	def first_person_words: [strings | strip_blockquotes | strip_code_spans | strip_double_quotes | match(first_person; "g").string] | reduce .[] as $word ([]; if any(.[]; . == $word) then . else . + [$word] end);
 '
 
 readonly last_turn_thinking_words='

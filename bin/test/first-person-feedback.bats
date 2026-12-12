@@ -138,7 +138,7 @@ write_transcript() {
 	assert_regex "$stderr" 'jq is not installed'
 }
 
-@test "every message in the test set gets the result the placeholder matcher expects" {
+@test "every message in the test set gets its expected result" {
 	run --separate-stderr "$cases_runner"
 
 	assert_success
