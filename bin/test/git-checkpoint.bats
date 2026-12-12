@@ -306,6 +306,16 @@ assert_allowed() {
 	done
 }
 
+@test "a repository flag before or after pr does not hide opening or merging a pull request" {
+	local command
+
+	for command in 'gh -R owner/repo pr create --fill' 'gh --repo owner/repo pr merge 61' 'gh --repo=owner/repo pr new' 'gh pr -R owner/repo merge 61' 'gh pr --repo owner/repo create'; do
+		run_hook "$command"
+
+		assert_asked 'gh pr'
+	done
+}
+
 @test "other pull request commands pass silently" {
 	local command
 

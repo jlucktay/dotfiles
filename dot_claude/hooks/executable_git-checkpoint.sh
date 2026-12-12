@@ -85,6 +85,37 @@ check_push() {
 	done
 }
 
+check_gh() {
+	local subcommand='' seen_pr=false
+
+	while (($# > 0)); do
+		case $1 in
+			-R | --repo)
+				shift
+				;;
+			-*) ;;
+			*)
+				if $seen_pr; then
+					subcommand=$1
+
+					break
+				fi
+
+				[[ $1 == pr ]] || return 0
+				seen_pr=true
+				;;
+		esac
+
+		(($# > 0)) && shift
+	done
+
+	case $subcommand in
+		create | new) ask "'gh pr $subcommand' opens a pull request; confirm opening it." ;;
+		merge) ask "'gh pr merge' merges a pull request; confirm the merge." ;;
+		*) ;;
+	esac
+}
+
 check_segment() {
 	local dir=$1
 	shift
@@ -101,13 +132,8 @@ check_segment() {
 			esac
 			;;
 		gh)
-			if [[ ${2:-} == pr ]]; then
-				case ${3:-} in
-					create | new) ask "'gh pr ${3}' opens a pull request; confirm opening it." ;;
-					merge) ask "'gh pr merge' merges a pull request; confirm the merge." ;;
-					*) ;;
-				esac
-			fi
+			shift
+			check_gh "$@"
 			;;
 		*) ;;
 	esac
