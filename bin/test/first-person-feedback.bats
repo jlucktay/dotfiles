@@ -20,8 +20,81 @@ teardown() {
 run_hook() {
 	local input
 
-	input=$(jq --null-input --arg message "$1" '{session_id: "test", hook_event_name: "Stop", stop_hook_active: false, last_assistant_message: $message}')
+	input=$(jq --null-input --arg message "$1" --arg transcript "${2:-}" '{session_id: "test", hook_event_name: "Stop", stop_hook_active: false, last_assistant_message: $message} + (if $transcript == "" then {} else {transcript_path: $transcript} end)')
 	run --separate-stderr "$hook" <<< "$input"
+}
+
+write_transcript() {
+	jq --compact-output '.[]' > "$test_temp_dir/transcript.jsonl"
+}
+
+@test "first-person words in the last turn's thinking get feedback naming the thinking" {
+	write_transcript <<- 'EOF'
+		[
+			{"type": "user", "message": {"role": "user", "content": "Check the logs."}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "I'm going to grep the logs."}, {"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}},
+			{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "Nothing there, so my answer is short."}, {"type": "text", "text": "Checked the logs."}]}}
+		]
+	EOF
+
+	run_hook 'Checked the logs.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_equal "$(jq --raw-output '.hookSpecificOutput.additionalContext' <<< "$output")" 'The thinking in the last turn used first-person words: "I'\''m", "my". Write later replies and thinking without first-person pronouns.'
+}
+
+@test "thinking from an earlier turn gets no feedback" {
+	write_transcript <<- 'EOF'
+		[
+			{"type": "user", "message": {"role": "user", "content": "Check the logs."}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "I'll grep the logs."}, {"type": "text", "text": "Checked the logs."}]}},
+			{"type": "user", "message": {"role": "user", "content": "Now the metrics."}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "Query the metrics next."}, {"type": "text", "text": "Checked the metrics."}]}}
+		]
+	EOF
+
+	run_hook 'Checked the metrics.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_output ''
+	assert_equal "$stderr" ''
+}
+
+@test "first-person words inside code spans in thinking get no feedback" {
+	write_transcript <<- 'EOF'
+		[
+			{"type": "user", "message": {"role": "user", "content": "Edit the file."}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "Use `sed -i` on the `my.conf` file."}, {"type": "text", "text": "Edited the file."}]}}
+		]
+	EOF
+
+	run_hook 'Edited the file.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_output ''
+}
+
+@test "a reply and thinking that both break the ban get one sentence each" {
+	write_transcript <<- 'EOF'
+		[
+			{"type": "user", "message": {"role": "user", "content": "Check the logs."}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "We need the logs."}, {"type": "text", "text": "I checked the logs."}]}}
+		]
+	EOF
+
+	run_hook 'I checked the logs.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_equal "$(jq --raw-output '.hookSpecificOutput.additionalContext' <<< "$output")" 'The last reply used first-person words: "I". The thinking in the last turn used first-person words: "We". Write later replies and thinking without first-person pronouns.'
+}
+
+@test "a missing transcript leaves the reply check working" {
+	run_hook 'I refactored it.' "$test_temp_dir/no-such-transcript.jsonl"
+
+	assert_success
+	assert_regex "$(jq --raw-output '.hookSpecificOutput.additionalContext' <<< "$output")" '^The last reply used first-person words: "I"\. '
+	assert_equal "$stderr" ''
 }
 
 @test "a message saying 'I refactored' gets feedback naming the word" {

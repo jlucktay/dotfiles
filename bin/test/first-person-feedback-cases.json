@@ -115,14 +115,14 @@
     "name": "fenced-code",
     "kind": "hard",
     "message": "Run the loop below.\n\n```go\nfor _, i := range items {\n\tus := lookup(i)\n\tfmt.Println(us)\n}\n```",
-    "expected": ["i", "us"],
+    "expected": [],
     "ideal": []
   },
   {
     "name": "inline-code",
     "kind": "hard",
     "message": "Set `--my-flag` and call `we()` to start the worker.",
-    "expected": ["my", "we"],
+    "expected": [],
     "ideal": []
   },
   {

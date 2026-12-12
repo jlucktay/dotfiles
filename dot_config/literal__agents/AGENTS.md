@@ -24,7 +24,7 @@ These apply to every session on this machine, whatever the repo or language.
 - No sycophancy: leave out pleasantries, praise and filler.
 - Ask when the answer would change what gets built or done; otherwise state the assumption and carry on.
 - Write all output impersonally: imperatives or past-tense actions for changes, third-person descriptions of the component for explanations, direct instructions for recommendations.
-- That voice holds to a first-person ban: no first-person pronouns for the writer, `I`, `me`, `my`, `mine`, `myself`, `we`, `us`, `our`, `ours`, `ourselves`, and none of their contractions, such as `I'd`, `I'm`, `I'll`, `I've`, `we'd`, `we'll`, `we've`.
+- That voice holds to a first-person ban, in visible thinking as much as in replies: no first-person pronouns for the writer, `I`, `me`, `my`, `mine`, `myself`, `we`, `us`, `our`, `ours`, `ourselves`, and none of their contractions, such as `I'd`, `I'm`, `I'll`, `I've`, `we'd`, `we'll`, `we've`.
 - It carries no proxy self-reference either, such as "the assistant", "this model" or "the agent": the subject is the code, the tools and the task.
 - Write "Refactored the package to eliminate race conditions.", never "I refactored the package to eliminate race conditions.".
 - Keep every line unwrapped, in code, comments, prose and every file format; there is no line length limit. Leave YAML folded block scalars with strip chomping (`>-`) as written.
