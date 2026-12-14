@@ -73,7 +73,7 @@ relaunch() {
 	relaunch Rectangle com.knollsoft.Rectangle
 
 	assert_success
-	assert_equal "$(< "$calls")" "$(printf '%s\n' 'pgrep -x Rectangle' 'pkill -x Rectangle' 'pgrep -x Rectangle' 'open -g -b com.knollsoft.Rectangle')"
+	assert_equal "$(< "$calls")" "$(printf '%s\n' 'pgrep -x Rectangle' 'pkill -x Rectangle' 'pgrep -x Rectangle' 'open --background -b com.knollsoft.Rectangle')"
 }
 
 @test "a running app that takes a few checks to stop is reopened only once a check finds it stopped" {
@@ -83,7 +83,7 @@ relaunch() {
 
 	assert_success
 	assert_equal "$(grep --count '^pgrep' "$calls")" 4
-	assert_equal "$(gtail --lines=2 "$calls")" "$(printf '%s\n' 'pgrep -x Rectangle' 'open -g -b com.knollsoft.Rectangle')"
+	assert_equal "$(gtail --lines=2 "$calls")" "$(printf '%s\n' 'pgrep -x Rectangle' 'open --background -b com.knollsoft.Rectangle')"
 }
 
 @test "a running app that never stops fails the relaunch, naming the app, and isn't reopened" {
@@ -109,7 +109,7 @@ relaunch() {
 		'pgrep -x Hidden Bar' \
 		'pkill -x Hidden Bar' \
 		'pgrep -x Hidden Bar' \
-		'open -g -b com.dwarvesv.minimalbar')"
+		'open --background -b com.dwarvesv.minimalbar')"
 }
 
 @test "Hidden Bar's script stops at the first write that fails, without relaunching it" {
@@ -140,7 +140,7 @@ relaunch() {
 		'pgrep -x Itsycal' \
 		'pkill -x Itsycal' \
 		'pgrep -x Itsycal' \
-		'open -g -b com.mowglii.ItsycalApp')"
+		'open --background -b com.mowglii.ItsycalApp')"
 }
 
 @test "Itsycal's script stops at the first write that fails, without relaunching it" {
@@ -170,7 +170,7 @@ relaunch() {
 		'pgrep -x Rectangle' \
 		'pkill -x Rectangle' \
 		'pgrep -x Rectangle' \
-		'open -g -b com.knollsoft.Rectangle')"
+		'open --background -b com.knollsoft.Rectangle')"
 }
 
 @test "Rectangle's script stops at the first write that fails, without relaunching it" {
@@ -183,12 +183,12 @@ relaunch() {
 	assert_equal "$(< "$calls")" 'defaults write com.knollsoft.Rectangle wasWelcomeDisplayed -bool true'
 }
 
-@test "an app that quits by itself just before it is stopped is still reopened" {
+@test "an app that quits by itself just before it is stopped is left closed" {
 	app_running_for_checks 1
 	mock_set_status "$(mock_of pkill)" 1
 
 	relaunch Rectangle com.knollsoft.Rectangle
 
 	assert_success
-	assert_equal "$(gtail --lines=1 "$calls")" 'open -g -b com.knollsoft.Rectangle'
+	assert_file_not_contains "$calls" '^open'
 }

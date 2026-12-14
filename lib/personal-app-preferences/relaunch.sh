@@ -8,15 +8,17 @@ relaunch_if_running() {
 		return 0
 	fi
 
-	pkill -x "$process" || true
+	if ! pkill -x "$process"; then
+		return 0
+	fi
 
-	local -i pgrep_wait=0
+	local -i checks=0
 	local -ri max_checks=50
 
 	while pgrep -x "$process" > /dev/null; do
-		((++pgrep_wait))
+		((++checks))
 
-		if [[ $pgrep_wait -gt $max_checks ]]; then
+		if [[ $checks -gt $max_checks ]]; then
 			echo >&2 "${caller##*/}: ${FUNCNAME[0]}: pgrep is still seeing process '$process'"
 
 			return 1
@@ -25,5 +27,5 @@ relaunch_if_running() {
 		gsleep 0.1s
 	done
 
-	open -g -b "$bundle_id"
+	open --background -b "$bundle_id"
 }
