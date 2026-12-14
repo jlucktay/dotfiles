@@ -34,6 +34,14 @@
     git -C "$(chezmoi source-path)" remote add direct git@github.com-dotfiles-direct:jlucktay/dotfiles.git
     ```
 
+1. Check the machine. The doctor walks every setup point above, plus the [Reminders](#reminders) and [Settings](#settings) below, reports each as pass, FAIL, manual or skip, prints the step that fixes each failure, and exits non-zero when any check fails. It changes nothing. `--with-prompts` also checks the 1Password CLI sign-in and that every target is in sync, first, since either may raise a 1Password prompt; leave it off to run without one:
+
+    ``` shell
+    dotfiles-doctor.sh --with-prompts
+    ```
+
+    A new step in this list comes with a new check in `bin/executable_dotfiles-doctor.sh`.
+
 ### Reminders
 
 On macOS, after installing a modern version of Bash (probably with Homebrew) don't forget to (re)set the default shell, so that desktop/UI apps inherit all the things from the Bash profile.
