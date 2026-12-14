@@ -59,11 +59,3 @@ chsh -s "$(brew --prefix)/bin/bash"
 ```
 
 Finally, reboot, and rejoice!
-
-### Settings
-
-#### [Itsycal](https://www.mowglii.com/itsycal/)
-
-```text
-E d MMM HH:mm
-```

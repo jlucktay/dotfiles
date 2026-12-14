@@ -18,6 +18,7 @@ Each signal answers a different question; branch on the one that matches what va
 - Hostname, `{{ if eq (printf "%.4s" .chezmoi.hostname | lower) "ovo-" }}`: which machine, and with it which accounts. The work machine gets the OVO credentials, cloud CLI configuration and mise version pins; every other machine gets the personal ones.
 - OS, `.chezmoi.os`: macOS-only targets, excluded on other systems through `.chezmoiignore.tmpl` or a template guard.
 - Tool presence, `lookPath "<tool>"`: configuration that only works with a tool installed, such as `op` or `delta`.
+- App presence, `stat "/Applications/<App>.app"`: settings for an app the repo doesn't install, such as the personal app preferences in `lib/personal-app-preferences/`. `render-templates` stubs `lookPath` but not `stat`, so keep template logic outside the guard and only the call to a plain script inside it, where CI still lints it.
 
 ## Externals
 
