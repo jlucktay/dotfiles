@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# itsycal.sh sha256: {{ include "lib/personal-app-preferences/itsycal.sh" | sha256sum }}
+# relaunch.sh sha256: {{ include "lib/personal-app-preferences/relaunch.sh" | sha256sum }}
+{{- if stat "/Applications/Itsycal.app" }}
+
+exec "${CHEZMOI_SOURCE_DIR:?}/lib/personal-app-preferences/itsycal.sh"
+{{- end }}

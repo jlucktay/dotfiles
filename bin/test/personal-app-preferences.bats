@@ -122,6 +122,37 @@ relaunch() {
 	assert_equal "$(< "$calls")" 'defaults write com.dwarvesv.minimalbar isAutoHide -bool false'
 }
 
+@test "Itsycal's script writes its personal app preferences, clock format first, then relaunches it" {
+	app_running_for_checks 1
+
+	run "$scripts_dir/itsycal.sh"
+
+	assert_success
+	assert_equal "$(< "$calls")" "$(printf '%s\n' \
+		'defaults write com.mowglii.ItsycalApp ClockFormat -string E d MMM HH:mm' \
+		'defaults write com.mowglii.ItsycalApp HideIcon -bool true' \
+		'defaults write com.mowglii.ItsycalApp HighlightedDOWs -int 65' \
+		'defaults write com.mowglii.ItsycalApp MoCalendarNumRows -int 10' \
+		'defaults write com.mowglii.ItsycalApp ShowWeeks -bool true' \
+		'defaults write com.mowglii.ItsycalApp UseColoredDots -bool false' \
+		'defaults write com.mowglii.ItsycalApp WindowPosition -int 1' \
+		'defaults write com.mowglii.ItsycalApp kShowEventDots -bool false' \
+		'pgrep -x Itsycal' \
+		'pkill -x Itsycal' \
+		'pgrep -x Itsycal' \
+		'open -g -b com.mowglii.ItsycalApp')"
+}
+
+@test "Itsycal's script stops at the first write that fails, without relaunching it" {
+	app_running_for_checks 1
+	mock_set_status "$(mock_of defaults)" 1
+
+	run "$scripts_dir/itsycal.sh"
+
+	assert_failure
+	assert_equal "$(< "$calls")" 'defaults write com.mowglii.ItsycalApp ClockFormat -string E d MMM HH:mm'
+}
+
 @test "an app that quits by itself just before it is stopped is still reopened" {
 	app_running_for_checks 1
 	mock_set_status "$(mock_of pkill)" 1
