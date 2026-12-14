@@ -1,0 +1,107 @@
+# shellcheck disable=SC2016,SC2312
+bats_require_minimum_version 1.5.0
+
+load "test_helper/bats-assert/load"
+load "test_helper/bats-file/load"
+load "test_helper/bats-mock/load"
+load "test_helper/bats-support/load"
+
+setup() {
+	source_dir="$(cd "$(gdirname "${BATS_TEST_FILENAME:?}")" &> /dev/null && pwd)"
+	scripts_dir="$source_dir/../../lib/personal-app-preferences"
+	test_temp_dir="$(temp_make)"
+	calls="$test_temp_dir/calls"
+	gtouch "$calls"
+	gmkdir "$test_temp_dir/bin"
+
+	for command in defaults gsleep open pgrep pkill; do
+		mock_create > "$test_temp_dir/mock-$command"
+		gln --symbolic "$(< "$test_temp_dir/mock-$command")" "$test_temp_dir/bin/$command"
+	done
+
+	for command in defaults open pgrep pkill; do
+		mock_set_side_effect "$(< "$test_temp_dir/mock-$command")" "echo \"$command \$*\" >> '$calls'"
+	done
+
+	PATH="$test_temp_dir/bin:$PATH"
+}
+
+teardown() {
+	gchmod --recursive u+w "$test_temp_dir"
+	temp_del "$test_temp_dir"
+}
+
+mock_of() {
+	gcat "$test_temp_dir/mock-$1"
+}
+
+# Every pgrep check finds the app running until the given number of checks have passed, or forever with no argument.
+app_running_for_checks() {
+	local mock
+	mock=$(mock_of pgrep)
+
+	if (($# == 0)); then
+		mock_set_status "$mock" 0
+
+		return
+	fi
+
+	mock_set_status "$mock" 1
+	local check
+
+	for ((check = 1; check <= $1; check++)); do
+		mock_set_status "$mock" 0 "$check"
+	done
+}
+
+relaunch() {
+	run bash -c 'set -euo pipefail; source "$1"; relaunch_if_running "$2" "$3"' _ "$scripts_dir/relaunch.sh" "$@"
+}
+
+@test "an app that isn't running is left closed" {
+	app_running_for_checks 0
+
+	relaunch Rectangle com.knollsoft.Rectangle
+
+	assert_success
+	assert_equal "$(< "$calls")" 'pgrep -x Rectangle'
+}
+
+@test "a running app is stopped, then reopened in the background" {
+	app_running_for_checks 1
+
+	relaunch Rectangle com.knollsoft.Rectangle
+
+	assert_success
+	assert_equal "$(< "$calls")" "$(printf '%s\n' 'pgrep -x Rectangle' 'pkill -x Rectangle' 'pgrep -x Rectangle' 'open -g -b com.knollsoft.Rectangle')"
+}
+
+@test "a running app that takes a few checks to stop is reopened only once a check finds it stopped" {
+	app_running_for_checks 3
+
+	relaunch Rectangle com.knollsoft.Rectangle
+
+	assert_success
+	assert_equal "$(grep --count '^pgrep' "$calls")" 4
+	assert_equal "$(gtail --lines=2 "$calls")" "$(printf '%s\n' 'pgrep -x Rectangle' 'open -g -b com.knollsoft.Rectangle')"
+}
+
+@test "a running app that never stops fails the relaunch, naming the app, and isn't reopened" {
+	app_running_for_checks
+
+	relaunch Rectangle com.knollsoft.Rectangle
+
+	assert_failure
+	assert_output --regexp "^_: relaunch_if_running: .*'Rectangle'"
+	assert_file_not_contains "$calls" '^open'
+}
+
+@test "an app that quits by itself just before it is stopped is still reopened" {
+	app_running_for_checks 1
+	mock_set_status "$(mock_of pkill)" 1
+
+	relaunch Rectangle com.knollsoft.Rectangle
+
+	assert_success
+	assert_equal "$(gtail --lines=1 "$calls")" 'open -g -b com.knollsoft.Rectangle'
+}
