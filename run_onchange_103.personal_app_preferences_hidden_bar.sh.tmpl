@@ -4,6 +4,5 @@ set -euo pipefail
 # hidden-bar.sh sha256: {{ include "lib/personal-app-preferences/hidden-bar.sh" | sha256sum }}
 # relaunch.sh sha256: {{ include "lib/personal-app-preferences/relaunch.sh" | sha256sum }}
 {{- if stat "/Applications/Hidden Bar.app" }}
-
 exec "${CHEZMOI_SOURCE_DIR:?}/lib/personal-app-preferences/hidden-bar.sh"
 {{- end }}
