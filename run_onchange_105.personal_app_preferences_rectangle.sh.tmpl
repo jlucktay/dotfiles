@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# rectangle.sh sha256: {{ include "lib/personal-app-preferences/rectangle.sh" | sha256sum }}
+# relaunch.sh sha256: {{ include "lib/personal-app-preferences/relaunch.sh" | sha256sum }}
+{{- if stat "/Applications/Rectangle.app" }}
+
+exec "${CHEZMOI_SOURCE_DIR:?}/lib/personal-app-preferences/rectangle.sh"
+{{- end }}

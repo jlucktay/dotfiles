@@ -153,6 +153,36 @@ relaunch() {
 	assert_equal "$(< "$calls")" 'defaults write com.mowglii.ItsycalApp ClockFormat -string E d MMM HH:mm'
 }
 
+@test "Rectangle's script writes its personal app preferences and shortcuts, then relaunches it" {
+	app_running_for_checks 1
+
+	run "$scripts_dir/rectangle.sh"
+
+	assert_success
+	assert_equal "$(< "$calls")" "$(printf '%s\n' \
+		'defaults write com.knollsoft.Rectangle wasWelcomeDisplayed -bool true' \
+		'defaults write com.knollsoft.Rectangle windowSnapping -int 2' \
+		'defaults write com.knollsoft.Rectangle maximize -dict keyCode -int 126 modifierFlags -int 1835008' \
+		'defaults write com.knollsoft.Rectangle center -dict keyCode -int 125 modifierFlags -int 1835008' \
+		'defaults write com.knollsoft.Rectangle bottomLeft -dict keyCode -int 123 modifierFlags -int 1310720' \
+		'defaults write com.knollsoft.Rectangle topLeft -dict keyCode -int 126 modifierFlags -int 1310720' \
+		'defaults write com.knollsoft.Rectangle bottomRight -dict keyCode -int 125 modifierFlags -int 1310720' \
+		'pgrep -x Rectangle' \
+		'pkill -x Rectangle' \
+		'pgrep -x Rectangle' \
+		'open -g -b com.knollsoft.Rectangle')"
+}
+
+@test "Rectangle's script stops at the first write that fails, without relaunching it" {
+	app_running_for_checks 1
+	mock_set_status "$(mock_of defaults)" 1
+
+	run "$scripts_dir/rectangle.sh"
+
+	assert_failure
+	assert_equal "$(< "$calls")" 'defaults write com.knollsoft.Rectangle wasWelcomeDisplayed -bool true'
+}
+
 @test "an app that quits by itself just before it is stopped is still reopened" {
 	app_running_for_checks 1
 	mock_set_status "$(mock_of pkill)" 1
