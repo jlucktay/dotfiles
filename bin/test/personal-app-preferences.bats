@@ -96,6 +96,32 @@ relaunch() {
 	assert_file_not_contains "$calls" '^open'
 }
 
+@test "Hidden Bar's script writes its personal app preferences, then relaunches it" {
+	app_running_for_checks 1
+
+	run "$scripts_dir/hidden-bar.sh"
+
+	assert_success
+	assert_equal "$(< "$calls")" "$(printf '%s\n' \
+		'defaults write com.dwarvesv.minimalbar isAutoHide -bool false' \
+		'defaults write com.dwarvesv.minimalbar isShowPreferences -bool false' \
+		'defaults write com.dwarvesv.minimalbar numberOfSecondForAutoHide -float 15' \
+		'pgrep -x Hidden Bar' \
+		'pkill -x Hidden Bar' \
+		'pgrep -x Hidden Bar' \
+		'open -g -b com.dwarvesv.minimalbar')"
+}
+
+@test "Hidden Bar's script stops at the first write that fails, without relaunching it" {
+	app_running_for_checks 1
+	mock_set_status "$(mock_of defaults)" 1
+
+	run "$scripts_dir/hidden-bar.sh"
+
+	assert_failure
+	assert_equal "$(< "$calls")" 'defaults write com.dwarvesv.minimalbar isAutoHide -bool false'
+}
+
 @test "an app that quits by itself just before it is stopped is still reopened" {
 	app_running_for_checks 1
 	mock_set_status "$(mock_of pkill)" 1
