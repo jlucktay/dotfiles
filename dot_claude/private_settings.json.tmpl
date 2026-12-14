@@ -147,6 +147,14 @@
           {
             "type": "command",
             "command": "{{ .chezmoi.homeDir }}/.claude/hooks/first-person-feedback.sh",
+            "args": [
+              "block"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/first-person-feedback.sh",
             "async": true
           {{ if $ovo -}}
           },

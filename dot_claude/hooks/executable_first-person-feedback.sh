@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code Stop hook: names the first-person words in Claude's last reply and in the last turn's thinking as feedback for the turns that follow, without blocking the stop.
+# Claude Code Stop hook: names the first-person words in Claude's last reply and in the last turn's thinking as feedback for the turns that follow; with the argument `block`, it instead blocks a stop whose reply has them, once per stop, so the reply is restated.
 # shellcheck disable=SC2016 # the single-quoted strings are jq programs, and jq expands their $ names
 set -uo pipefail
 
@@ -11,6 +11,8 @@ readonly word_defs='
 	def strip_code_spans: gsub("(?<fence>`+)[\\s\\S]*?\\k<fence>"; " ");
 	def strip_double_quotes: gsub("(?:(?<![^\\s(])\"(?=\\S)[^\"\\n]*(?<!\\s)\"|“[^“”\\n]*”)"; " ");
 	def first_person_words: [strings | strip_blockquotes | strip_code_spans | strip_double_quotes | match(first_person; "g").string] | reduce .[] as $word ([]; if any(.[]; . == $word) then . else . + [$word] end);
+	def reply_words: (.last_assistant_message // "") | first_person_words;
+	def word_list: map(@json) | join(", ");
 '
 
 readonly last_turn_thinking_words='
@@ -24,14 +26,21 @@ readonly last_turn_thinking_words='
 '
 
 readonly feedback='
-	((.last_assistant_message // "") | first_person_words) as $reply
+	reply_words as $reply
 	| select(($reply + $thinking) | length > 0)
 	| [
-		(if ($reply | length) > 0 then "The last reply used first-person words: \($reply | map(@json) | join(", "))." else empty end),
-		(if ($thinking | length) > 0 then "The thinking in the last turn used first-person words: \($thinking | map(@json) | join(", "))." else empty end),
+		(if ($reply | length) > 0 then "The last reply used first-person words: \($reply | word_list)." else empty end),
+		(if ($thinking | length) > 0 then "The thinking in the last turn used first-person words: \($thinking | word_list)." else empty end),
 		"Write later replies and thinking without first-person pronouns."
 	]
 	| {hookSpecificOutput: {hookEventName: "Stop", additionalContext: join(" ")}}
+'
+
+readonly block='
+	select(.stop_hook_active != true)
+	| reply_words as $reply
+	| select(($reply | length) > 0)
+	| {decision: "block", reason: "The reply used first-person words: \($reply | word_list). Restate the reply without first-person pronouns."}
 '
 
 pass_with_warning() {
@@ -44,6 +53,13 @@ main() {
 
 	local input transcript thinking='[]'
 	input=$(gcat) || pass_with_warning "could not read the hook input"
+
+	if [[ ${1:-} == block ]]; then
+		jq --compact-output "$word_defs $block" <<< "$input" 2> /dev/null || pass_with_warning "could not parse the hook input as JSON"
+
+		return
+	fi
+
 	transcript=$(jq --raw-output '.transcript_path // empty' <<< "$input" 2> /dev/null) || pass_with_warning "could not parse the hook input as JSON"
 
 	if [[ -n $transcript && -r $transcript ]]; then
