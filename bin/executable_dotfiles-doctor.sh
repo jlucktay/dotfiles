@@ -241,31 +241,43 @@ function check_brewfile() {
 	fi
 }
 
-function check_run_once_scripts() {
-	local overall='every run_once_ script has run'
-	local script name label state rendered hash ran
+function check_chezmoi_scripts() {
+	local overall='every run_once_ and run_onchange_ script has run'
+	local script kind name label script_state entry_state rendered hash ran
 	local -i found=0
 
 	require_chezmoi_source "$overall" || return 0
 
-	if ! state=$(chezmoi state get-bucket --bucket=scriptState 2>&1); then
-		report fail "$overall" "chezmoi could not read its script state"$'\n'"$state" "run 'chezmoi doctor'"
+	if ! script_state=$(chezmoi state get-bucket --bucket=scriptState 2>&1); then
+		report fail "$overall" "chezmoi could not read its run_once_ script state"$'\n'"$script_state" "run 'chezmoi doctor'"
 
 		return 0
 	fi
 
-	for script in "$chezmoi_source"/run_once_*; do
+	if ! entry_state=$(chezmoi state get-bucket --bucket=entryState 2>&1); then
+		report fail "$overall" "chezmoi could not read its run_onchange_ script state"$'\n'"$entry_state" "run 'chezmoi doctor'"
+
+		return 0
+	fi
+
+	for script in "$chezmoi_source"/run_once_* "$chezmoi_source"/run_onchange_*; do
 		if [[ ! -e $script ]]; then
 			continue
 		fi
 
 		found+=1
 		name=${script##*/}
-		name=${name#run_once_}
+
+		case $name in
+			run_once_*) kind=run_once_ ;;
+			*) kind=run_onchange_ ;;
+		esac
+
+		name=${name#"$kind"}
 		name=${name#before_}
 		name=${name#after_}
 		name=${name%.tmpl}
-		label="run_once_ script $name has run"
+		label="$kind script $name has run"
 
 		# The trailing 'x' keeps the command substitution from stripping trailing newlines, which the hash covers.
 		if ! rendered=$(chezmoi cat "$HOME/$name" 2>&1 && printf x); then
@@ -284,7 +296,11 @@ function check_run_once_scripts() {
 
 		hash=$(printf '%s' "$rendered" | gsha256sum)
 		hash=${hash%% *}
-		ran=$(jq --raw-output --arg hash "$hash" --arg name "$name" 'if has($hash) then "current" elif any(.[]; .name == $name) then "earlier" else "never" end' <<< "$state")
+		if [[ $kind == run_once_ ]]; then
+			ran=$(jq --raw-output --arg hash "$hash" --arg name "$name" 'if has($hash) then "current" elif any(.[]; .name == $name) then "earlier" else "never" end' <<< "$script_state")
+		else
+			ran=$(jq --raw-output --arg hash "$hash" --arg target "$HOME/$name" 'if .[$target] == null then "never" elif .[$target].contentsSHA256 == $hash then "current" else "earlier" end' <<< "$entry_state")
+		fi
 
 		case $ran in
 			current) report pass "$label" ;;
@@ -294,7 +310,7 @@ function check_run_once_scripts() {
 	done
 
 	if ((found == 0)); then
-		report fail "$overall" "no run_once_ scripts in '$chezmoi_source'" 'chezmoi init jlucktay'
+		report fail "$overall" "no run_once_ or run_onchange_ scripts in '$chezmoi_source'" 'chezmoi init jlucktay'
 	fi
 }
 
@@ -544,28 +560,6 @@ function check_login_shell() {
 	fi
 }
 
-function check_itsycal() {
-	local label='the Itsycal clock format is set'
-	local expected='E d MMM HH:mm'
-	local actual
-
-	skip_unless_macos "$label" || return 0
-
-	if ! defaults read com.mowglii.ItsycalApp &> /dev/null; then
-		report fail "$label" 'Itsycal has no preferences on this machine' "install Itsycal from https://www.mowglii.com/itsycal/, then set the clock format to '$expected' in its preferences"
-
-		return 0
-	fi
-
-	actual=$(defaults read com.mowglii.ItsycalApp ClockFormat 2> /dev/null) || actual=''
-
-	if [[ $actual == "$expected" ]]; then
-		report pass "$label"
-	else
-		report fail "$label" "it is '$actual', expected '$expected'" "set the clock format to '$expected' in Itsycal's preferences"
-	fi
-}
-
 function usage() {
 	gcat << EOF
 Usage: $script_name [--with-prompts]
@@ -590,7 +584,7 @@ function main() {
 		check_chezmoi_doctor
 		check_chezmoi_source
 		check_brewfile
-		check_run_once_scripts
+		check_chezmoi_scripts
 		check_macos_defaults
 		check_pre_commit_hook
 		check_git_secrets
@@ -601,7 +595,6 @@ function main() {
 		check_direct_remote
 		check_etc_shells
 		check_login_shell
-		check_itsycal
 	)
 
 	for arg in "$@"; do

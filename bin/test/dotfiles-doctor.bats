@@ -268,11 +268,12 @@ teardown() {
 		case $* in
 			"cat $HOME/100.install.sh") printf '#!/bin/sh\necho one\n' ;;
 			'state get-bucket --bucket=scriptState') echo '{"f5dd87fa1cf3d592ff0ba84641abfe39bacecaad5e003c74aa181ccb54c2cc9a":{"name":"100.install.sh","runAt":"2026-12-01T09:00:00Z"}}' ;;
+			'state get-bucket --bucket=entryState') echo '{}' ;;
 			*) return 1 ;;
 		esac
 	}
 
-	run check_run_once_scripts
+	run check_chezmoi_scripts
 
 	assert_success
 	assert_output 'pass   run_once_ script 100.install.sh has run'
@@ -284,11 +285,12 @@ teardown() {
 		case $* in
 			"cat $HOME/102.pre-commit-install.sh") printf '#!/bin/sh\necho one\n' ;;
 			'state get-bucket --bucket=scriptState') echo '{"0000000000000000000000000000000000000000000000000000000000000000":{"name":"102.pre-commit-install.sh","runAt":"2026-12-01T09:00:00Z"}}' ;;
+			'state get-bucket --bucket=entryState') echo '{}' ;;
 			*) return 1 ;;
 		esac
 	}
 
-	run check_run_once_scripts
+	run check_chezmoi_scripts
 
 	assert_success
 	assert_output --partial 'FAIL   run_once_ script 102.pre-commit-install.sh has run: it changed since it last ran successfully'
@@ -301,11 +303,12 @@ teardown() {
 		case $* in
 			"cat $HOME/100.install.sh") printf '#!/bin/sh\necho one\n' ;;
 			'state get-bucket --bucket=scriptState') echo '{}' ;;
+			'state get-bucket --bucket=entryState') echo '{}' ;;
 			*) return 1 ;;
 		esac
 	}
 
-	run check_run_once_scripts
+	run check_chezmoi_scripts
 
 	assert_success
 	assert_output --partial 'FAIL   run_once_ script 100.install.sh has run: it has never run successfully'
@@ -317,14 +320,67 @@ teardown() {
 		case $* in
 			"cat $HOME/101.macos_defaults.sh") printf '\n' ;;
 			'state get-bucket --bucket=scriptState') echo '{}' ;;
+			'state get-bucket --bucket=entryState') echo '{}' ;;
 			*) return 1 ;;
 		esac
 	}
 
-	run check_run_once_scripts
+	run check_chezmoi_scripts
 
 	assert_success
 	assert_output 'skip   run_once_ script 101.macos_defaults.sh has run: it renders empty on this machine'
+}
+
+@test "a run_onchange_ script passes when its current contents have run" {
+	gtouch "$chezmoi_source/run_onchange_104.personal_app_preferences_itsycal.sh.tmpl"
+	chezmoi() {
+		case $* in
+			"cat $HOME/104.personal_app_preferences_itsycal.sh") printf '#!/bin/sh\necho one\n' ;;
+			'state get-bucket --bucket=scriptState') echo '{}' ;;
+			'state get-bucket --bucket=entryState') echo "{\"$HOME/104.personal_app_preferences_itsycal.sh\":{\"contentsSHA256\":\"f5dd87fa1cf3d592ff0ba84641abfe39bacecaad5e003c74aa181ccb54c2cc9a\",\"type\":\"script\"}}" ;;
+			*) return 1 ;;
+		esac
+	}
+
+	run check_chezmoi_scripts
+
+	assert_success
+	assert_output 'pass   run_onchange_ script 104.personal_app_preferences_itsycal.sh has run'
+}
+
+@test "a run_onchange_ script fails when it changed since it last ran" {
+	gtouch "$chezmoi_source/run_onchange_105.personal_app_preferences_rectangle.sh.tmpl"
+	chezmoi() {
+		case $* in
+			"cat $HOME/105.personal_app_preferences_rectangle.sh") printf '#!/bin/sh\necho one\n' ;;
+			'state get-bucket --bucket=scriptState') echo '{}' ;;
+			'state get-bucket --bucket=entryState') echo "{\"$HOME/105.personal_app_preferences_rectangle.sh\":{\"contentsSHA256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"type\":\"script\"}}" ;;
+			*) return 1 ;;
+		esac
+	}
+
+	run check_chezmoi_scripts
+
+	assert_success
+	assert_output "$(printf '%s\n' \
+		'FAIL   run_onchange_ script 105.personal_app_preferences_rectangle.sh has run: it changed since it last ran successfully' \
+		'       fix: chezmoi apply')"
+}
+
+@test "a run_onchange_ script fails when it has never run successfully" {
+	gtouch "$chezmoi_source/run_onchange_103.personal_app_preferences_hidden_bar.sh.tmpl"
+	chezmoi() {
+		case $* in
+			"cat $HOME/103.personal_app_preferences_hidden_bar.sh") printf '#!/bin/sh\necho one\n' ;;
+			'state get-bucket --bucket='*) echo '{}' ;;
+			*) return 1 ;;
+		esac
+	}
+
+	run check_chezmoi_scripts
+
+	assert_success
+	assert_output --partial 'FAIL   run_onchange_ script 103.personal_app_preferences_hidden_bar.sh has run: it has never run successfully'
 }
 
 @test "each macOS default the defaults script writes is checked against what macOS reads back" {
@@ -640,47 +696,6 @@ teardown() {
 	assert_output --partial 'fix: chsh -s "$(brew --prefix)/bin/bash"'
 }
 
-@test "Itsycal passes when its clock format matches the README" {
-	defaults() {
-		case $* in
-			'read com.mowglii.ItsycalApp') echo '{ ClockFormat = "E d MMM HH:mm"; }' ;;
-			'read com.mowglii.ItsycalApp ClockFormat') echo 'E d MMM HH:mm' ;;
-			*) return 1 ;;
-		esac
-	}
-
-	run check_itsycal
-
-	assert_success
-	assert_output 'pass   the Itsycal clock format is set'
-}
-
-@test "Itsycal fails when its clock format differs" {
-	defaults() {
-		[[ $* == 'read com.mowglii.ItsycalApp ClockFormat' ]] && echo 'HH:mm'
-
-		return 0
-	}
-
-	run check_itsycal
-
-	assert_success
-	assert_output --partial "FAIL   the Itsycal clock format is set: it is 'HH:mm', expected 'E d MMM HH:mm'"
-}
-
-@test "Itsycal fails with the install step when it has never run on this machine" {
-	defaults() {
-		return 1
-	}
-
-	run check_itsycal
-
-	assert_success
-	assert_output "$(printf '%s\n' \
-		'FAIL   the Itsycal clock format is set: Itsycal has no preferences on this machine' \
-		"       fix: install Itsycal from https://www.mowglii.com/itsycal/, then set the clock format to 'E d MMM HH:mm' in its preferences")"
-}
-
 stub_every_check() {
 	local check
 
@@ -698,7 +713,7 @@ stub_every_check() {
 
 	assert_success
 	assert_line 'pass   check_mise_installed'
-	assert_line 'pass   check_itsycal'
+	assert_line 'pass   check_login_shell'
 	assert_line --regexp '^[0-9]+ passed, 0 failed, 0 manual, 0 skipped$'
 }
 
@@ -725,7 +740,7 @@ stub_every_check() {
 	assert_failure 1
 	assert_line 'FAIL   check_brewfile ran to completion: it stopped with status 1'
 	refute_output --partial 'pass   every Brewfile dependency is installed'
-	assert_line 'pass   check_itsycal'
+	assert_line 'pass   check_login_shell'
 	assert_line --regexp '^[0-9]+ passed, 1 failed, 0 manual, 0 skipped$'
 }
 

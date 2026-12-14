@@ -34,7 +34,7 @@
     git -C "$(chezmoi source-path)" remote add direct git@github.com-dotfiles-direct:jlucktay/dotfiles.git
     ```
 
-1. Check the machine. The doctor walks every setup point above, plus the [Reminders](#reminders) and [Settings](#settings) below, reports each as pass, FAIL, manual or skip, prints the step that fixes each failure, and exits non-zero when any check fails. It changes nothing. `--with-prompts` also checks the 1Password CLI sign-in and that every target is in sync, first, since either may raise a 1Password prompt; leave it off to run without one:
+1. Check the machine. The doctor walks every setup point above, plus the [Reminders](#reminders) below, reports each as pass, FAIL, manual or skip, prints the step that fixes each failure, and exits non-zero when any check fails. It changes nothing. `--with-prompts` also checks the 1Password CLI sign-in and that every target is in sync, first, since either may raise a 1Password prompt; leave it off to run without one:
 
     ``` shell
     dotfiles-doctor.sh --with-prompts
