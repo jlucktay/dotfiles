@@ -56,6 +56,16 @@ _Avoid_: g-name, prefixed tool, gnubin name
 A tool's unprefixed name, which on a **Machine** resolves to the macOS build rather than the GNU one.
 _Avoid_: Portable name
 
+## Apps
+
+**App defaults**:
+The values an app falls back to, as it was installed, for any setting that holds no stored value.
+_Avoid_: Factory settings, stock settings
+
+**Personal app preferences**:
+The settings in an app's macOS preference domain that the source directory sets, in place of its **App defaults**, on every **Machine** where that app is installed.
+_Avoid_: Managed preferences, settings backup, prefs
+
 ## Agent safeguards
 
 **Agent worktree**:
