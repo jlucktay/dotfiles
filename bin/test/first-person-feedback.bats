@@ -10,6 +10,8 @@ setup() {
 	hook="$source_dir/../../dot_claude/hooks/executable_first-person-feedback.sh"
 	cases_runner="$source_dir/first-person-feedback-cases.sh"
 	test_temp_dir="$(temp_make)"
+	hook_args=()
+	stop_hook_active=false
 }
 
 teardown() {
@@ -20,8 +22,8 @@ teardown() {
 run_hook() {
 	local input
 
-	input=$(jq --null-input --arg message "$1" --arg transcript "${2:-}" '{session_id: "test", hook_event_name: "Stop", stop_hook_active: false, last_assistant_message: $message} + (if $transcript == "" then {} else {transcript_path: $transcript} end)')
-	run --separate-stderr "$hook" <<< "$input"
+	input=$(jq --null-input --arg message "$1" --arg transcript "${2:-}" --argjson active "$stop_hook_active" '{session_id: "test", hook_event_name: "Stop", stop_hook_active: $active, last_assistant_message: $message} + (if $transcript == "" then {} else {transcript_path: $transcript} end)')
+	run --separate-stderr "$hook" ${hook_args[@]+"${hook_args[@]}"} <<< "$input"
 }
 
 write_transcript() {
@@ -118,6 +120,87 @@ write_transcript() {
 
 	assert_success
 	assert_equal "$(jq --raw-output 'has("decision") or has("continue")' <<< "$output")" false
+}
+
+@test "in block mode, a reply with first-person words gets a block decision naming each word once" {
+	hook_args=(block)
+	run_hook 'I think we should retry. I agree, and we can.'
+
+	assert_success
+	assert_equal "$(jq --raw-output '.decision' <<< "$output")" block
+	assert_equal "$(jq --raw-output '.reason' <<< "$output")" 'The reply used first-person words: "I", "we". Restate the reply without first-person pronouns.'
+}
+
+@test "in block mode, a reply with first-person words on a stop that is already a retry gets no block" {
+	hook_args=(block)
+	stop_hook_active=true
+	run_hook 'I think we should retry.'
+
+	assert_success
+	assert_output ''
+	assert_equal "$stderr" ''
+}
+
+@test "a reply with first-person words on a stop that is already a retry still gets feedback" {
+	stop_hook_active=true
+	run_hook 'I think we should retry.'
+
+	assert_success
+	assert_equal "$(jq --raw-output 'has("decision")' <<< "$output")" false
+	assert_equal "$(jq --raw-output '.hookSpecificOutput.additionalContext' <<< "$output")" 'The last reply used first-person words: "I", "we". Write later replies and thinking without first-person pronouns.'
+}
+
+@test "first-person words only in the last turn's thinking get feedback and never a block" {
+	write_transcript <<- 'EOF'
+		[
+			{"type": "user", "message": {"role": "user", "content": "Check the logs."}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "I'll grep the logs."}, {"type": "text", "text": "Checked the logs."}]}}
+		]
+	EOF
+
+	hook_args=(block)
+	run_hook 'Checked the logs.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_output ''
+
+	hook_args=()
+	run_hook 'Checked the logs.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_equal "$(jq --raw-output 'has("decision")' <<< "$output")" false
+	assert_equal "$(jq --raw-output '.hookSpecificOutput.additionalContext' <<< "$output")" 'The thinking in the last turn used first-person words: "I'\''ll". Write later replies and thinking without first-person pronouns.'
+}
+
+@test "a clean reply and clean thinking produce no output in either mode" {
+	write_transcript <<- 'EOF'
+		[
+			{"type": "user", "message": {"role": "user", "content": "Check the logs."}},
+			{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "Grep the logs."}, {"type": "text", "text": "Checked the logs."}]}}
+		]
+	EOF
+
+	hook_args=(block)
+	run_hook 'Checked the logs.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_output ''
+	assert_equal "$stderr" ''
+
+	hook_args=()
+	run_hook 'Checked the logs.' "$test_temp_dir/transcript.jsonl"
+
+	assert_success
+	assert_output ''
+	assert_equal "$stderr" ''
+}
+
+@test "in block mode, malformed hook input passes with a warning on stderr" {
+	run --separate-stderr "$hook" block <<< 'this is not json'
+
+	assert_success
+	assert_output ''
+	assert_regex "$stderr" 'first-person-feedback\.sh: .*passing'
 }
 
 @test "malformed hook input passes with a warning on stderr" {
