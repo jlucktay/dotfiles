@@ -66,6 +66,16 @@ _Avoid_: Factory settings, stock settings
 The settings in an app's macOS preference domain that the source directory sets, in place of its **App defaults**, on every **Machine** where that app is installed.
 _Avoid_: Managed preferences, settings backup, prefs
 
+## Skills
+
+**Imported skill**:
+An agent skill the source directory takes from an upstream repository rather than writing itself.
+_Avoid_: Vendored skill, external skill
+
+**Skill pin**:
+The one upstream commit that every **Imported skill** is taken from, recorded with the checksum of that commit's archive.
+_Avoid_: Skills version, lock
+
 ## Agent safeguards
 
 **Agent worktree**:
