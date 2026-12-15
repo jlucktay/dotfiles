@@ -170,3 +170,22 @@ template_pinned_to() {
 	assert_line '<summary><code>engineering/wizard</code></summary>'
 	assert_line '<summary><code>engineering/tdd</code></summary>'
 }
+
+@test "a long diff line wraps at spaces within 100 columns, each piece keeping its marker" {
+	local pinned to long_line
+	long_line=$(printf 'step%02d ' {1..40})
+	pinned=$(upstream_commit skills/engineering/tdd/SKILL.md 'red then green')
+	to=$(upstream_commit skills/engineering/tdd/SKILL.md "${long_line% }")
+	template_pinned_to "$pinned" "$old_sum" engineering/tdd > skills.jsonc.tmpl
+
+	run "$bump" --template=skills.jsonc.tmpl --upstream=upstream --to="$to" --sha256="$new_sum" --body-file=body.md
+
+	assert_success
+
+	run gcat body.md
+
+	assert_line '+step01 step02 step03 step04 step05 step06 step07 step08 step09 step10 step11 step12 step13 step14'
+	assert_line '+step15 step16 step17 step18 step19 step20 step21 step22 step23 step24 step25 step26 step27 step28'
+	assert_line '+step29 step30 step31 step32 step33 step34 step35 step36 step37 step38 step39 step40'
+	assert_line -- '-red then green'
+}
