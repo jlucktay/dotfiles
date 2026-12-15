@@ -81,6 +81,30 @@ fence='``````````'
 work=$(gmktemp --directory)
 trap 'grm --recursive --force -- "$work"' EXIT
 
+# GitHub never wraps a fenced code block, so a long diff line would scroll sideways in the pull request body.
+wrap_diff_lines() {
+	gawk --assign=width=100 '
+		length($0) <= width {
+			print; next
+		} {
+			marker = substr($0, 1, 1);
+			n = split(substr($0, 2), words, " ");
+			piece = words[1]
+
+			for (i = 2; i <= n; i++) {
+				if (1 + length(piece) + 1 + length(words[i]) <= width) {
+					piece = piece " " words[i]
+				} else {
+					printf "%s%s\n", marker, piece
+					piece = words[i]
+				}
+			}
+
+			printf "%s%s\n", marker, piece
+		}
+	'
+}
+
 {
 	printf 'Bumps the Skill pin from mattpocock/skills@%s to mattpocock/skills@%s ([compare](https://github.com/mattpocock/skills/compare/%s...%s)).\n' "${pinned:0:7}" "${to:0:7}" "$pinned" "$to"
 
@@ -109,7 +133,7 @@ sizes=() markers=()
 for i in ${changed[@]+"${!changed[@]}"}; do
 	{
 		printf '\n<details>\n<summary><code>%s</code></summary>\n\n%sdiff\n' "${changed[i]}" "$fence"
-		git -C "$upstream" diff "$pinned" "$to" -- "skills/${changed[i]}"
+		git -C "$upstream" diff "$pinned" "$to" -- "skills/${changed[i]}" | wrap_diff_lines
 		printf '%s\n\n</details>\n' "$fence"
 	} > "$work/$i.md"
 
