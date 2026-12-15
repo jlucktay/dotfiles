@@ -1,0 +1,12 @@
+bierner.markdown-mermaid
+davidanson.vscode-markdownlint
+github.vscode-github-actions
+golang.go
+mads-hartmann.bash-ide-vscode
+opentofu.vscode-opentofu
+redhat.vscode-yaml
+richie5um2.vscode-sort-json
+svelte.svelte-vscode
+tamasfe.even-better-toml
+tyriar.sort-lines
+yzhang.markdown-all-in-one

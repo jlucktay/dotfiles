@@ -1,0 +1,2 @@
+/Users/jlucktay/git/github.com/asgard-event-solutions/monorepo
+/Users/jlucktay/git/github.com/s0xDk/ghostty-blackhole

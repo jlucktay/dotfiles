@@ -1,0 +1,7 @@
+cargo-cache v0.8.3:
+    cargo-cache
+cargo-update v22.1.7:
+    cargo-install-update
+    cargo-install-update-config
+difftastic v0.72.0:
+    difft

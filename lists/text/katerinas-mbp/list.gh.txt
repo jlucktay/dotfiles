@@ -1,0 +1,2 @@
+gh poi	seachicken/gh-poi	v0.18.8
+gh stack	github/gh-stack	v0.3.0

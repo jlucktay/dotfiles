@@ -1,0 +1,15 @@
+1password-cli
+claude-code
+discord
+firefox
+font-jetbrains-mono
+font-jetbrains-mono-nerd-font
+ghostty
+gpg-suite-no-mail
+itsycal
+keepingyouawake
+raspberry-pi-imager
+rectangle
+rstudio
+stats
+visual-studio-code
