@@ -2,6 +2,8 @@
 # shellcheck disable=SC2016 # the single-quoted strings are sed programs and Markdown, where $ and backticks are literal
 set -euo pipefail
 
+script_name=$(gbasename "${BASH_SOURCE[0]}")
+
 template='' upstream='' to='' sha256='' body_file=''
 
 for arg in "$@"; do
@@ -12,7 +14,7 @@ for arg in "$@"; do
 		--sha256=*) sha256=${arg#*=} ;;
 		--body-file=*) body_file=${arg#*=} ;;
 		*)
-			printf 'bump-skills-pin.sh: unknown argument: %s\n' "$arg" >&2
+			echo >&2 "$script_name: unknown argument: $arg"
 
 			exit 2
 			;;
@@ -22,13 +24,14 @@ done
 pinned=$(gsed --quiet --regexp-extended 's/^\{\{- \$commit := "([0-9a-f]{40})" -\}\}$/\1/p' "$template")
 
 if [[ $pinned == "$to" ]]; then
+	echo "The Skill pin is already at mattpocock/skills@${to:0:7}." > "$body_file"
 	printf 'missing=0\n'
 
 	exit 0
 fi
 
 if ! git -C "$upstream" merge-base --is-ancestor "$pinned" "$to"; then
-	printf 'bump-skills-pin.sh: %s does not descend from the Skill pin %s\n' "$to" "$pinned" >&2
+	echo >&2 "$script_name: $to does not descend from the Skill pin $pinned"
 
 	exit 1
 fi
@@ -82,7 +85,7 @@ trap 'grm --recursive --force -- "$work"' EXIT
 	printf 'Bumps the Skill pin from mattpocock/skills@%s to mattpocock/skills@%s ([compare](https://github.com/mattpocock/skills/compare/%s...%s)).\n' "${pinned:0:7}" "${to:0:7}" "$pinned" "$to"
 
 	if ((${#missing[@]})); then
-		printf '\n> [!WARNING]\n> These Imported skills no longer exist upstream, so applying this Skill pin would empty their directories. Edit the skill list on this branch, then mark the pull request ready for review.\n>\n'
+		printf '\n> [!WARNING]\n> These Imported skills no longer exist upstream, so applying this Skill pin would empty their directories. Remove or rename them in the skill list through a pull request to `main`; the next run of bump-skills then marks this pull request ready for review.\n>\n'
 		printf "> - \`%s\`\n" "${missing[@]}"
 	fi
 
@@ -115,7 +118,7 @@ for i in ${changed[@]+"${!changed[@]}"}; do
 	markers[i]=${markers[i]%_}
 done
 
-# Characters left for the diff blocks once the head and a marker for every changed skill are counted.
+# GitHub refuses a pull request body over 65,536 characters, so the head and a marker for every changed skill come out of that first.
 budget=$((65536 - $(gwc --chars < "$work/head.md")))
 
 for marker in ${markers[@]+"${markers[@]}"}; do

@@ -80,6 +80,7 @@ template_pinned_to() {
 	assert_success
 	assert_output 'missing=0'
 	assert_equal "$(< skills.jsonc.tmpl)" "$(template_pinned_to "$pinned" "$old_sum" engineering/tdd)"
+	assert_equal "$(< body.md)" "The Skill pin is already at mattpocock/skills@${pinned:0:7}."
 }
 
 @test "a target that does not descend from the Skill pin is refused, naming both commits" {
@@ -141,6 +142,7 @@ template_pinned_to() {
 
 	assert_line '> [!WARNING]'
 	assert_line '> - `productivity/grilling`'
+	assert_line --partial 'through a pull request to `main`'
 	assert_line '## New upstream skills'
 	assert_line '- `engineering/wizard`'
 	refute_line '- `engineering/tdd`'
