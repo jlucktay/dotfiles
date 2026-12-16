@@ -24,6 +24,7 @@ Each signal answers a different question; branch on the one that matches what va
 
 - Each `.chezmoiexternal.jsonc.tmpl` pins its upstream in two variables at the top of the file, `$commit` and `$sha256`, shared by every entry in it. Bump both together, or the apply fails on the checksum.
 - Compute a new checksum with `curl --fail --location --silent https://github.com/<owner>/<repo>/archive/<commit>.tar.gz | sha256sum`, the archive URL the template builds from `$commit`.
+- The skills external, `dot_claude/skills/.chezmoiexternal.jsonc.tmpl`, holds the **Skill pin**, and the `bump-skills` workflow moves it every Monday through one rolling pull request on the `bump-skills` branch, as [ADR 0005](docs/adr/0005-bump-the-skill-pin-through-a-pull-request-opened-by-a-github-app.md) records. A Skill pin change arrives as that pull request, and `gh workflow run bump-skills.yaml` refreshes it on demand. Change the skill list through a pull request of its own to `main`, since each run rebuilds the `bump-skills` branch from `main`.
 - `chezmoi re-add` skips every target that comes from an external. In a directory that mixes both, such as `~/.local/share/ghostty-blackhole/`, `chezmoi managed --include=externals` and `--exclude=externals` show which mechanism owns each target, and only the source-state files can be re-added.
 
 ## Applying a change
