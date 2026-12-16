@@ -59,6 +59,7 @@ oniguruma
 openblas
 openssl@3
 openssl@4
+parallel
 pcre2
 pixman
 python@3.14

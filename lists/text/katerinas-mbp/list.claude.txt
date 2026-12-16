@@ -85,5 +85,15 @@
     "summary": "The words beside the spinner",
     "category": "interface",
     "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-you-should-know@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": false,
+    "displayName": "You should know",
+    "summary": "Notes on what you might miss",
+    "category": "notices",
+    "defaultEnabled": false
   }
 ]

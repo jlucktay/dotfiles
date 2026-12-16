@@ -6,6 +6,7 @@ font-jetbrains-mono
 font-jetbrains-mono-nerd-font
 ghostty
 gpg-suite-no-mail
+hiddenbar
 itsycal
 keepingyouawake
 raspberry-pi-imager
