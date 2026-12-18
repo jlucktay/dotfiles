@@ -1,18 +1,19 @@
 [
   {
     "id": "atlassian@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/atlassian/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/atlassian/cfdcebacf8d1",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-12-11T19:23:52.220Z",
+    "lastUpdated": "2026-12-16T09:42:52.566Z",
     "mcpServers": {
       "atlassian": {
         "type": "http",
         "url": "https://mcp.atlassian.com/v1/mcp"
       }
     },
+    "mcpServerNamespace": "atlassian",
     "projectEnabled": false
   },
   {
@@ -37,12 +38,12 @@
   },
   {
     "id": "data-eng@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/data-eng/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/data-eng/cfdcebacf8d1",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-12-11T19:23:52.111Z",
+    "lastUpdated": "2026-12-16T09:42:52.558Z",
     "projectEnabled": false
   },
   {
@@ -66,42 +67,44 @@
         }
       }
     },
+    "mcpServerNamespace": "datadog",
     "projectEnabled": true
   },
   {
     "id": "datahub@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/datahub/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/datahub/cfdcebacf8d1",
     "installedAt": "2026-11-19T13:31:19.875Z",
-    "lastUpdated": "2026-12-11T19:23:52.115Z",
+    "lastUpdated": "2026-12-16T09:42:52.556Z",
     "mcpServers": {
       "datahub": {
         "type": "http",
         "url": "https://ovo.acryl.io/mcp"
       }
     },
+    "mcpServerNamespace": "datahub",
     "projectEnabled": false
   },
   {
     "id": "design@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/design/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/design/cfdcebacf8d1",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-12-11T19:23:52.229Z",
+    "lastUpdated": "2026-12-16T09:42:52.572Z",
     "projectEnabled": false
   },
   {
     "id": "devops@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/devops/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/devops/cfdcebacf8d1",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-12-11T19:23:52.216Z",
+    "lastUpdated": "2026-12-16T09:42:52.565Z",
     "mcpServers": {
       "datadog": {
         "type": "http",
@@ -115,6 +118,7 @@
         }
       }
     },
+    "mcpServerNamespace": "devops",
     "projectEnabled": false
   },
   {
@@ -129,22 +133,22 @@
   },
   {
     "id": "frontend@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/frontend/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/frontend/cfdcebacf8d1",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-12-11T19:23:52.160Z",
+    "lastUpdated": "2026-12-16T09:42:52.560Z",
     "projectEnabled": false
   },
   {
     "id": "ovo-core@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/ovo-core/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/ovo-core/cfdcebacf8d1",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-12-11T19:23:52.257Z",
+    "lastUpdated": "2026-12-16T09:42:52.580Z",
     "mcpServers": {
       "repo-context": {
         "command": "node",
@@ -159,6 +163,7 @@
         ]
       }
     },
+    "mcpServerNamespace": "ovo-core",
     "projectEnabled": false
   },
   {
@@ -173,22 +178,22 @@
   },
   {
     "id": "product-assessment@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-assessment/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-assessment/cfdcebacf8d1",
     "installedAt": "2026-11-24T09:48:31.923Z",
-    "lastUpdated": "2026-12-11T19:23:52.113Z",
+    "lastUpdated": "2026-12-16T09:42:52.555Z",
     "projectEnabled": false
   },
   {
     "id": "product-process@ovo-claude-plugins",
-    "version": "6bdc39901521",
+    "version": "cfdcebacf8d1",
     "scope": "managed",
     "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-process/6bdc39901521",
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/cache/ovo-claude-plugins/product-process/cfdcebacf8d1",
     "installedAt": "2026-09-09T15:10:40.922Z",
-    "lastUpdated": "2026-12-11T19:23:52.241Z",
+    "lastUpdated": "2026-12-16T09:42:52.573Z",
     "projectEnabled": false
   },
   {
@@ -212,6 +217,20 @@
     "projectEnabled": false
   },
   {
+    "id": "ovo-presentation@synced",
+    "version": "unknown",
+    "scope": "synced",
+    "enabled": true,
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-presentation"
+  },
+  {
+    "id": "ovo-brand-guidelines@synced",
+    "version": "unknown",
+    "scope": "synced",
+    "enabled": true,
+    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-brand-guidelines"
+  },
+  {
     "id": "ovo-content-designer@synced",
     "version": "unknown",
     "scope": "synced",
@@ -226,13 +245,6 @@
     "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-archetypes"
   },
   {
-    "id": "ovo-brand-guidelines@synced",
-    "version": "unknown",
-    "scope": "synced",
-    "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-brand-guidelines"
-  },
-  {
     "id": "ovo-accessibility-auditor@synced",
     "version": "unknown",
     "scope": "synced",
@@ -240,47 +252,76 @@
     "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-accessibility-auditor"
   },
   {
-    "id": "ovo-presentation@synced",
-    "version": "unknown",
-    "scope": "synced",
-    "enabled": true,
-    "installPath": "/Users/james.lucktaylor/.claude/plugins/synced/b7366d66-02d1-4c8d-b108-a15ea7f1fa3c_cab1dc36-4d4f-49ae-af45-4c70c3fd730f/ovo-presentation"
-  },
-  {
     "id": "cc-plugin-agents-md@builtin",
     "version": "unknown",
     "scope": "user",
     "enabled": true,
-    "hasUserConfig": true
+    "hasUserConfig": true,
+    "displayName": "AGENTS.md",
+    "summary": "AGENTS.md as project instructions",
+    "category": "model-input",
+    "defaultEnabled": true
   },
   {
     "id": "cc-plugin-plugin-authoring@builtin",
     "version": "unknown",
     "scope": "user",
-    "enabled": true
+    "enabled": true,
+    "displayName": "Plugin authoring",
+    "summary": "How to write and debug plugins",
+    "category": "skills-and-agents",
+    "defaultEnabled": true
   },
   {
     "id": "cc-plugin-privacy@builtin",
     "version": "unknown",
     "scope": "user",
-    "enabled": true
+    "enabled": true,
+    "hasUserConfig": true,
+    "displayName": "Privacy",
+    "summary": "Blocks your email as a client ID",
+    "category": "security",
+    "defaultEnabled": true
   },
   {
     "id": "cc-plugin-sec-default@builtin",
     "version": "unknown",
     "scope": "managed",
-    "enabled": true
+    "enabled": true,
+    "displayName": "Security default",
+    "summary": "Guards your organization's policy",
+    "category": "security",
+    "defaultEnabled": true,
+    "lock": "on"
   },
   {
     "id": "cc-plugin-telemetry@builtin",
     "version": "unknown",
     "scope": "user",
-    "enabled": true
+    "enabled": true,
+    "displayName": "Plugin telemetry",
+    "summary": "Lets plugins log analytics events",
+    "category": "background",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-verbs@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Spinner verbs",
+    "summary": "The words beside the spinner",
+    "category": "interface",
+    "defaultEnabled": true
   },
   {
     "id": "cc-plugin-you-should-know@builtin",
     "version": "unknown",
     "scope": "user",
-    "enabled": false
+    "enabled": false,
+    "displayName": "You should know",
+    "summary": "Notes on what you might miss",
+    "category": "notices",
+    "defaultEnabled": false
   }
 ]

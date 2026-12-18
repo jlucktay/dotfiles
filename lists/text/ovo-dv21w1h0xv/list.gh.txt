@@ -1,1 +1,1 @@
-gh poi	seachicken/gh-poi	v0.18.7
+gh poi	seachicken/gh-poi	v0.18.8

@@ -57,7 +57,6 @@ lua
 lz4
 markdownlint-cli2
 mas
-md5sha1sum
 merve
 mkdocs
 mpdecimal
@@ -72,7 +71,6 @@ node
 oniguruma
 openssl@3
 openssl@4
-pack
 parallel
 pcre2
 pinentry-mac
@@ -89,7 +87,6 @@ shunit2
 simdjson
 simdutf
 sqlite
-tfctl
 topgrade
 uvwasi
 xz

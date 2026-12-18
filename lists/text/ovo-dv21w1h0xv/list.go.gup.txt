@@ -1,5 +1,5 @@
       cineworld: go.jlucktay.dev/golang-workbench/cineworld@v0.6.0
-cloud-sql-proxy: github.com/GoogleCloudPlatform/cloud-sql-proxy/v2@v2.28.2
+cloud-sql-proxy: github.com/GoogleCloudPlatform/cloud-sql-proxy/v2@v2.28.3
  dd-slo-emitter: go.jlucktay.dev/golang-workbench/dd-slo-emitter@v0.1.1
         diffyml: github.com/szhekpisov/diffyml@v1.8.5
             dtm: go.jlucktay.dev/golang-workbench/dtm@v0.2.2
@@ -9,11 +9,11 @@ cloud-sql-proxy: github.com/GoogleCloudPlatform/cloud-sql-proxy/v2@v2.28.2
       goimports: golang.org/x/tools/cmd/goimports@v0.54.0
         gomajor: github.com/icholy/gomajor@v0.15.0
     govulncheck: golang.org/x/vuln/cmd/govulncheck@v1.11.0
-            gsa: github.com/Zxilly/go-size-analyzer/cmd/gsa@v1.14.1
+            gsa: github.com/Zxilly/go-size-analyzer/cmd/gsa@v1.15.0
             gup: github.com/nao1215/gup@v1.12.2
             ihj: github.com/mikecsmith/ihj/cmd/ihj@v0.5.18
              jv: github.com/santhosh-tekuri/jsonschema/cmd/jv@v0.7.0
-       minimock: github.com/gojuno/minimock/v3/cmd/minimock@v3.4.7
+       minimock: github.com/gojuno/minimock/v3/cmd/minimock@v3.5.0
         pkgsite: golang.org/x/pkgsite/cmd/pkgsite@v0.8.0
     pkgsite-cli: golang.org/x/pkgsite/cmd/internal/pkgsite-cli@v0.8.0
          popeye: github.com/derailed/popeye@v0.22.1
