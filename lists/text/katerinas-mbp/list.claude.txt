@@ -46,6 +46,26 @@
     "defaultEnabled": true
   },
   {
+    "id": "cc-plugin-flag-gate@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Plugin feature flags",
+    "summary": "Limits flags to official plugins",
+    "category": "background",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-flag@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Steady feature flags",
+    "summary": "Keeps a flag the same all session",
+    "category": "background",
+    "defaultEnabled": true
+  },
+  {
     "id": "cc-plugin-plugin-authoring@builtin",
     "version": "unknown",
     "scope": "user",
