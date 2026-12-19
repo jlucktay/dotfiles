@@ -1,7 +1,3 @@
-AGENTS.md
 .claude/hooks/link-worktree-memory.sh
-.config/profile.d/417.func.profile-switch.sh
-bin/profile-switch.sh
-.gemini/rules
 .config/_agents/rules/working-preferences.md
 .config/_agents/rules/squash-merged-worktrees.md
