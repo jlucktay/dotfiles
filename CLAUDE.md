@@ -1,6 +1,6 @@
 # dotfiles
 
-A [chezmoi](https://www.chezmoi.io/) source directory. This file guides work inside the repo itself. A file at the source root maps to a target of the same name in `$HOME`, so the root `.chezmoiignore.tmpl` lists this one to keep it from deploying. It is `CLAUDE.md` rather than `AGENTS.md` because `.chezmoiremove` deletes a leftover `~/AGENTS.md`: a root `AGENTS.md` would need the same ignore entry, and ignoring a target cancels its removal.
+A [chezmoi](https://www.chezmoi.io/) source directory. This file guides work inside the repo itself. A file at the source root maps to a target of the same name in `$HOME`, so the root `.chezmoiignore.tmpl` lists this one to keep it from deploying.
 
 ## Edit source state, never the target
 
