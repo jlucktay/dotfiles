@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.jlucktay.colimabar</string>
+	<string>dev.jlucktay.colimabar</string>
 	<key>ProgramArguments</key>
 	<array>
 		<string>/bin/sh</string>

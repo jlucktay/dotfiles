@@ -44,7 +44,7 @@ aws-sso.*.csv
 
 {{ if not (stat "/Applications/ColimaBar.app") -}}
 # Only useful with ColimaBar installed
-Library/LaunchAgents/com.jlucktay.colimabar.plist
+Library/LaunchAgents/dev.jlucktay.colimabar.plist
 {{ end -}}
 
 {{ if ne (printf "%.4s" .chezmoi.hostname | lower) "ovo-" -}}
