@@ -47,7 +47,9 @@ uv = "latest"
 {{ if eq (printf "%.4s" .chezmoi.hostname | lower) "ovo-" -}}
 "aqua:helm/helm" = "3"
 {{ end -}}
-"node" = "26"
+node = "26"
+pinact = "5"
+zizmor = "1"
 
 {{ if eq (printf "%.4s" .chezmoi.hostname | lower) "ovo-" -}}
 # Pinned minor version for OVO
