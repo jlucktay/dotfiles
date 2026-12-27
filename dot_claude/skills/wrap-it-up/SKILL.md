@@ -1,27 +1,52 @@
 ---
 name: wrap-it-up
-description: Wraps up the current session and makes ready to close it down completely.
+description: Close out the session with its work pushed, memories promoted, loose ends recorded and worktrees removed.
 disable-model-invocation: true
 ---
 
 # Wrap it up
 
-Prepare to close out this session.
+Work through the steps in order: the earlier ones can create changes that the later ones push, and removing worktrees comes after everything that might need one.
 
-Check for any worktrees that can be exited and removed.
-Do not leave any work orphaned; commits must have been pushed to a remote branch and if not, do so.
-Not having at least one copy of completed work outside of this machine is considered a failure state.
-If there is a compelling reason to leave the worktrees on disk beyond the life of this session, state why plainly.
+## 1. Promote memories
 
-Consider the memory files that are stored for any project(s) involved in this session, and see if any qualify to be promoted into the harness.
-Session memories should only ever be promoted to the harness when they qualify as enduring guardrails with an expected lifespan beyond a single work item.
-Their scope should be generalised wherever possible and reasonable; user-specific or machine-specific memories do not belong in multi-user/multi-repo spaces and should be excluded.
+Read every memory file of each project this session touched.
+Promote a memory into the agent instructions that load for every session it applies to, such as an `AGENTS.md`, a rule or a skill, when it is an enduring guardrail: one that will outlive the work item it came from.
+Generalise its scope as far as it stays true, and keep user-specific and machine-specific memories out of any repo that other people share.
 
-Summarise all work requested and achieved within the session.
-If any work item management tickets were referenced or touched, include them in the summary.
+Propose each promotion with its destination and wording, and make the ones I approve.
+Once a promotion has landed, delete the memory it replaces.
 
-Track loose ends that have yet to be addressed or actioned, pursuant to the below terms and conditions.
-Keep each loose end in a persistent memory store file for the current project.
-Track a weight value for each loose end, and each time the same loose end comes up and remains unresolved, increase its weight.
-Based on this weight value, list off up to 3 loose ends with the highest weight values.
-For each loose end on such a list, the maximum word count is 25.
+Done when every memory file read is either proposed for promotion or left as a memory.
+
+## 2. Push the work
+
+Get every piece of the session's work off this machine: commit what is uncommitted, and push each commit to a remote branch.
+
+Done when, in every repo and worktree this session touched, `git status --short` prints nothing and `git log HEAD --not --remotes --oneline` prints nothing.
+Name anything that has to stay local in the report, with the reason.
+
+## 3. Record loose ends
+
+A loose end is something this session raised and left unresolved, with no ticket or issue tracking it.
+Keep them in one memory file per project, `loose-ends.md`, as a table of weight, date first raised and description.
+
+- New: add it with a weight of 1.
+- Came up again this session, still unresolved: add 1 to its weight, once per session.
+- Resolved or now ticketed: delete it.
+
+Done when every loose end from the session has a row, and every existing row has been checked against the three cases.
+
+## 4. Remove worktrees
+
+Running this skill is my request to remove the worktrees this session created.
+Follow the `removing-worktrees` skill for each one.
+A worktree that fails its checks stays on disk, and the report says which check failed.
+
+Done when each of those worktrees is either removed or listed in the report with its reason.
+
+## 5. Report
+
+- **Work**: everything requested in the session, with what was achieved for each request and what was not, and links to every ticket, issue and pull request touched.
+- **Left on this machine**: unpushed work and remaining worktrees, each with its reason.
+- **Loose ends**: the three heaviest, at most 25 words each.
