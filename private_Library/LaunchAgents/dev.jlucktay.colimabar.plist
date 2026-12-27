@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.jlucktay.colimabar</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<!-- Colima ignores COLIMA_HOME unless the directory already exists. -->
+		<string>/opt/homebrew/bin/gmkdir --parents "$HOME/.config/colima" &amp;&amp; /bin/launchctl setenv COLIMA_HOME "$HOME/.config/colima" &amp;&amp; /usr/bin/open -a ColimaBar</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>

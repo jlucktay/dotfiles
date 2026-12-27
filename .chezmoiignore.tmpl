@@ -42,6 +42,11 @@ aws-sso.*.csv
 .config/_agents/rules/gnu-coreutils.md
 {{ end -}}
 
+{{ if not (stat "/Applications/ColimaBar.app") -}}
+# Only useful with ColimaBar installed
+Library/LaunchAgents/dev.jlucktay.colimabar.plist
+{{ end -}}
+
 {{ if ne (printf "%.4s" .chezmoi.hostname | lower) "ovo-" -}}
 .sidekick/
 {{ end -}}
