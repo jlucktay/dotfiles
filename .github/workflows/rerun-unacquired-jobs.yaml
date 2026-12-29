@@ -5,6 +5,7 @@ on:
   workflow_run:
     workflows:
       - bats
+      - bump-skills
       - pre-commit
     types:
       - completed
