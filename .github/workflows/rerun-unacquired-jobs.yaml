@@ -1,0 +1,44 @@
+---
+name: rerun-unacquired-jobs
+
+on:
+  workflow_run:
+    workflows:
+      - bats
+      - pre-commit
+    types:
+      - completed
+
+permissions:
+  actions: write
+  checks: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 8
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          job_ids=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | .id')
+
+          for job_id in $job_ids; do
+            messages=$(gh api "repos/$GH_REPO/check-runs/$job_id/annotations" --jq '.[].message')
+
+            if [[ $messages == *'The job was not acquired by Runner of type hosted'* ]]; then
+              echo "Attempt $RUN_ATTEMPT never got a runner, so re-running $RUN_ID."
+              gh run rerun "$RUN_ID"
+
+              exit 0
+            fi
+          done
+
+          echo "Attempt $RUN_ATTEMPT did not fail for want of a runner, so leaving $RUN_ID alone."
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
