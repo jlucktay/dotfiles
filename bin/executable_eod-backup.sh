@@ -14,9 +14,30 @@ done
 dslog "start"
 trap 'dslog "finish"' 0
 
-# Restore with rclone copy (never sync) using the same filters and no --backup-dir, source and destination swapped, then recreate the main checkout's projects/*/memory symlink into memory-stores/, which link-worktree-memory.sh never creates.
+# Restore with rclone copy (never sync) using the same filters and no --backup-dir, source and destination swapped.
 
-dest="$HOME/james.lucktaylor@ovo.com - Google Drive/My Drive/Claude"
+# Machine keys whose memories may go to the personal Google Drive; any other machine may hold an employer's information.
+personal_machine_keys=(
+	katerinas-mbp
+)
+
+# Tells the caller that the backup was skipped rather than failed; clear of the statuses 0 to 10 that rclone exits with.
+skipped_status=75
+
+tool_check chezmoi jq
+
+machine_key="$(chezmoi data | jq --exit-status --raw-output '.chezmoi.hostname | ascii_downcase')"
+
+if [[ " ${personal_machine_keys[*]} " != *" $machine_key "* ]]; then
+	dslog "⚠️ Claude Code memories are not backed up: '$machine_key' is not listed as a personal machine, and no work destination is configured in ${SCRIPT_NAME:?}."
+
+	exit "$skipped_status"
+fi
+
+tool_check osascript pgrep rclone
+
+my_drive="$HOME/Library/CloudStorage/GoogleDrive-jlucktay@gmail.com/My Drive"
+dest="$my_drive/Claude/$machine_key"
 base="$HOME/.claude"
 today="$(gdate +%F)"
 upload_timeout_seconds=60
@@ -26,7 +47,6 @@ rclone_flags=(
 	# No remotes are used, so point rclone at an empty config rather than have it warn that its default one is missing.
 	"--config=/dev/null"
 
-	"--include=/memory-stores/**"
 	"--include=/projects/*/memory/**"
 
 	# Deleted and overwritten files move here instead of being removed; the filters above exclude it, so sync never prunes it.
@@ -67,14 +87,12 @@ function run(argv) {
 EOF
 }
 
-tool_check jq osascript pgrep rclone
-
 if ! pgrep -x 'Google Drive' > /dev/null; then
 	err "Google Drive for desktop is not running, so nothing written to '$dest' would leave this machine."
 fi
 
-if ! [[ -d ${dest%/*} ]]; then
-	err "'${dest%/*}' is missing, so Google Drive is signed out or signed in as another account; rclone would otherwise create a plain local folder in its place."
+if ! [[ -d $my_drive ]]; then
+	err "'$my_drive' is missing, so Google Drive is signed out or signed in as another account; rclone would otherwise create a plain local folder in its place."
 fi
 
 backed_up_files=0
