@@ -1,3 +1,4 @@
 .claude/hooks/link-worktree-memory.sh
 .config/_agents/rules/working-preferences.md
 .config/_agents/rules/squash-merged-worktrees.md
+bin/docker-start.sh
