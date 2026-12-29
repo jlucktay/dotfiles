@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2310
 set -euo pipefail
 
 # Boilerplate to bring in library script(s).
@@ -17,20 +18,41 @@ for lib in "$script_directory"/lib/*.sh; do
 	source "$lib"
 done
 
+applications_dir="${EOD_APPLICATIONS_DIR:-/Applications}"
+
+has_tool() {
+	command -v "$1" &> /dev/null
+}
+
+# Chrome installs web apps such as Google Chat one folder down, in '~/Applications/Chrome Apps.localized'.
+has_app() {
+	local candidate
+
+	for candidate in "$applications_dir/$1.app" "$HOME/Applications/$1.app" "$HOME"/Applications/*/"$1.app"; do
+		if [[ -d $candidate ]]; then
+			return 0
+		fi
+	done
+
+	return 1
+}
+
 # The real Dark Souls starts here.
 dslog "start"
 trap 'dslog "finish"' 0
 
-tool_check docker gum kind ob warp-cli
-
 # Headless Obsidian Sync won't work later if WARP is connected, and it takes a moment to go into effect after this call is made.
-(
-	set -x
+if has_tool warp-cli; then
+	(
+		set -x
 
-	warp-cli disconnect
-)
+		warp-cli disconnect
+	)
+fi
 
-if docker info &> /dev/null; then
+if ! has_tool docker || ! has_tool gum; then
+	dslog "🐳 Skipping container cleanup, which needs both docker and gum."
+elif docker info &> /dev/null; then
 	dslog "✅ Docker daemon is running."
 
 	if ! dpfn=$(docker ps --format='{{.Names}}'); then
@@ -55,7 +77,7 @@ if docker info &> /dev/null; then
 
 			for running_name in "${running_names[@]}"; do
 				# Are any of the containers kind cluster control planes? If so, use 'kind delete cluster' instead.
-				if [[ $running_name =~ -control-plane$ ]]; then
+				if has_tool kind && [[ $running_name =~ -control-plane$ ]]; then
 					running_name=${running_name%"-control-plane"}
 
 					# Use pre-increment — where ++ is before the reference to the map — and increase the number value stored against the key.
@@ -87,41 +109,59 @@ else
 fi
 
 # Unset the current contexts for kubectl and argocd.
-tool_check yq
-
-for ctx in "$HOME/.kube/config" "$HOME/.config/argocd/config"; do
-	(
-		set -x
-		yq eval --inplace 'del(.current-context)' "$ctx"
-	)
-done
+if has_tool yq; then
+	for ctx in "$HOME/.kube/config" "$HOME/.config/argocd/config"; do
+		if [[ -f $ctx ]]; then
+			(
+				set -x
+				yq eval --inplace 'del(.current-context)' "$ctx"
+			)
+		fi
+	done
+fi
 
 # Close down chat apps.
-(
-	set -x
-	osascript -e 'quit app "Google Chat"'
-	osascript -e 'quit app "Slack"'
-)
+for chat_app in "Google Chat" "Slack"; do
+	if has_app "$chat_app"; then
+		(
+			set -x
+			osascript -e "quit app \"$chat_app\""
+		)
+	fi
+done
 
-# Back up Claude Code memories while caffeinate still holds the machine awake, since the backup waits for Google Drive to confirm each upload.
-if "$script_directory/eod-backup.sh"; then
-	dslog "✅ Claude Code memories backed up to Google Drive."
-else
-	dslog "❌ Claude Code memory backup failed; the reason is logged above."
-fi
+# Back up Claude Code memories while the machine is still held awake, since the backup waits for Google Drive to confirm each upload.
+backup_status=0
+"$script_directory/eod-backup.sh" || backup_status=$?
+
+case $backup_status in
+	0) dslog "✅ Claude Code memories backed up to Google Drive." ;;
+	75) dslog "⚠️ Claude Code memory backup skipped; the reason is logged above." ;;
+	*) dslog "❌ Claude Code memory backup failed; the reason is logged above." ;;
+esac
 
 # check if the Claude Code CLI is currently running
 #   - also maybe list/summarise any sessions still open
 
-# Sync Obsidian using the headless client; doesn't work if WARP is connected.
-(
-	set -x
+# Sync Obsidian using the headless client, installed only where the Obsidian app itself is blocked; doesn't work if WARP is connected.
+if has_tool ob; then
+	(
+		set -x
 
-	ob sync --path "$HOME/jlucktay-obsidian"
-)
+		ob sync --path "$HOME/jlucktay-obsidian"
+	)
+fi
 
-# Put the coffee mug down.
-(
-	set -x
-	killall -q -v caffeinate || true
-)
+# Put the coffee mug down; caffeinate is only used directly where KeepingYouAwake is missing.
+if ! has_app KeepingYouAwake; then
+	(
+		set -x
+		killall -q -v caffeinate || true
+	)
+elif pgrep -x KeepingYouAwake > /dev/null; then
+	# Only a running app gets the URL, since opening it would launch a closed one, which can keep the machine awake from launch.
+	(
+		set -x
+		open --background 'keepingyouawake:///deactivate'
+	)
+fi
