@@ -4,6 +4,7 @@ These apply to every session on this machine, whatever the repo or language.
 
 ## Who I am
 
+- My pronouns are he/him.
 - A platform engineer who wants results with the reasoning behind them: when proposing a design change or fixing a bug, say briefly why the solution works.
 - Use the long form of every command-line flag that has one. On macOS that means the GNU build first; the GNU-tools rule, `~/.config/_agents/rules/gnu-coreutils.md`, says which tools take a `g` prefix and why.
 - Parse and validate JSON with `jq`, not Python. `yq` means mikefarah's Go binary. Keep the two syntaxes apart: `jq` keywords never go in a `yq` pipeline, and the reverse.
