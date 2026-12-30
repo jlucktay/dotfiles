@@ -78,6 +78,16 @@ repos:
           - pre-commit
           - pre-push
 
+      - id: require-matching-release-age
+        name: Require one minimum release age for mise
+        entry: ./require-matching-release-age.sh
+        language: unsupported_script
+        always_run: true
+        pass_filenames: false
+        stages:
+          - pre-commit
+          - pre-push
+
       - id: render-templates
         name: Render chezmoi templates (work and personal hostnames)
         entry: ./render-templates.sh
