@@ -60,6 +60,37 @@ file_with() {
   .github/workflows/pre-commit.yaml: 7d'
 }
 
+@test "a second, different release age in one file fails, wherever on the line it is set" {
+	file_with bootstrap.sh 'export MISE_MINIMUM_RELEASE_AGE=3d' 'MISE_YES=1 MISE_MINIMUM_RELEASE_AGE=0d "$mise_bin" install' 'MISE_MINIMUM_RELEASE_AGE=7d "$mise_bin" exec chezmoi@latest -- chezmoi init'
+	file_with .github/workflows/bats.yaml '        env:' '          MISE_MINIMUM_RELEASE_AGE: 7d' '      - run: mise install' '        env: { MISE_MINIMUM_RELEASE_AGE: 4d }'
+	file_with dot_config/mise/config.toml.tmpl '{{ if .work -}}' 'minimum_release_age = "7d"' '{{ else -}}' 'minimum_release_age="5d"' '{{ end -}}'
+
+	run "$check"
+
+	assert_failure
+	assert_line '  dot_config/mise/config.toml.tmpl: 7d, 5d'
+	assert_line '  bootstrap.sh: 3d, 0d, 7d'
+	assert_line '  .github/workflows/bats.yaml: 7d, 4d'
+}
+
+@test "the same release age set twice in one file passes" {
+	file_with bootstrap.sh 'MISE_MINIMUM_RELEASE_AGE=7d "$mise_bin" install' 'MISE_MINIMUM_RELEASE_AGE=7d "$mise_bin" exec chezmoi@latest -- chezmoi init'
+
+	run "$check"
+
+	assert_success
+	assert_output ''
+}
+
+@test "a listed file that no longer exists fails, naming it" {
+	grm .github/workflows/bats.yaml
+
+	run "$check"
+
+	assert_failure
+	assert_output --partial '.github/workflows/bats.yaml'
+}
+
 @test "no file setting a release age fails" {
 	local file
 

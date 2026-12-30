@@ -10,14 +10,34 @@ files=(
 	.github/workflows/pre-commit.yaml
 )
 
+# Prints each distinct release age a file sets, skipping comments and the separate age for mise's own updates.
+release_ages() {
+	gawk '
+		/^[[:space:]]*#/ { next }
+		{
+			gsub(/self_update\.minimum_release_age/, "")
+
+			while (match($0, /(minimum_release_age|MISE_MINIMUM_RELEASE_AGE)"?[[:space:]]*[=:][[:space:]]*["\047]?([^"\047[:space:],}]+)/, found)) {
+				if (!seen[found[2]]++) print found[2]
+
+				$0 = substr($0, RSTART + RLENGTH)
+			}
+		}
+	' "$1"
+}
+
 report=''
 declare -A distinct=()
 
 for file in "${files[@]}"; do
-	age=$(gsed --quiet --regexp-extended 's/^\s*(minimum_release_age = |MISE_MINIMUM_RELEASE_AGE(=|: ))["'\'']?([^"'\''[:space:]]+).*$/\3/p' "$file")
-	age=${age:-not set}
-	distinct[$age]=1
-	report+=$'\n'"  $file: $age"
+	ages=$(release_ages "$file")
+	ages=${ages:-not set}
+
+	while read -r age; do
+		distinct[$age]=1
+	done <<< "$ages"
+
+	report+=$'\n'"  $file: ${ages//$'\n'/, }"
 done
 
 if [[ ${#distinct[@]} -gt 1 || -n ${distinct[not set]+set} ]]; then
