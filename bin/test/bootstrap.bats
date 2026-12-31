@@ -33,7 +33,7 @@ stub() {
 }
 
 @test "with no HostName set, bootstrap stops before the first apply and shows how to pin one" {
-	stub "$test_temp_dir/stubs/scutil" 'echo "HostName: not set"; exit 1'
+	stub "$test_temp_dir/stubs/scutil" 'echo >&2 "HostName: not set"; exit 1'
 
 	run bash "$bootstrap"
 

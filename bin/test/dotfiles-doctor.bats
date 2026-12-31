@@ -69,7 +69,7 @@ teardown() {
 
 @test "HostName fails with the pin step when none is set" {
 	scutil() {
-		echo 'HostName: not set'
+		echo >&2 'HostName: not set'
 
 		return 1
 	}
