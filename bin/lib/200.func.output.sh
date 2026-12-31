@@ -37,4 +37,8 @@ if mise which gum &> /dev/null; then
 		input_text="${*-}"
 		mise exec -- gum style "$input_text" --foreground='#9400D3' --border=rounded --align=center --padding='0 1' --italic
 	}
+else
+	pop_gum() {
+		echo "${*-}"
+	}
 fi
