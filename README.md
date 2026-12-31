@@ -6,6 +6,12 @@
 
 1. On macOS, install [Homebrew](https://brew.sh) first, which also installs the Xcode Command Line Tools. The bootstrap script stops and points back there when `brew` is missing.
 
+1. On macOS, pin `HostName`. chezmoi takes the machine key from the hostname, and also uses the hostname to choose between work and personal configuration. While `HostName` is unset, macOS can change the hostname with the network. When rebuilding a machine, reuse its old name, so it keeps the same machine key. The bootstrap script stops when `HostName` is not set:
+
+    ``` shell
+    sudo scutil --set HostName <name>
+    ```
+
 1. Run the bootstrap script, which installs mise to `~/bin/mise` and has it provide chezmoi for the first `chezmoi init --apply`:
 
     ``` shell

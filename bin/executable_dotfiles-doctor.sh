@@ -95,6 +95,18 @@ function check_homebrew() {
 	fi
 }
 
+function check_host_name() {
+	local label='HostName is pinned'
+
+	skip_unless_macos "$label" || return 0
+
+	if scutil --get HostName &> /dev/null; then
+		report pass "$label"
+	else
+		report fail "$label" 'it is not set, so the machine key can change with the network' 'sudo scutil --set HostName <name>'
+	fi
+}
+
 function check_mise_installed() {
 	local label='mise is installed at ~/bin/mise'
 
@@ -578,6 +590,7 @@ function main() {
 		check_op_signed_in
 		check_chezmoi_status
 		check_homebrew
+		check_host_name
 		check_mise_installed
 		check_mise_doctor
 		check_mise_tools

@@ -18,6 +18,12 @@ if [[ $os_name == Darwin ]]; then
 		echo >&2 "bootstrap.sh: Homebrew is required; install it from https://brew.sh, then run this again."
 		exit 1
 	fi
+
+	if ! scutil --get HostName &> /dev/null; then
+		echo >&2 'bootstrap.sh: HostName is not set, so the machine key can change with the network; pin it with "sudo scutil --set HostName <name>", then run this again.'
+
+		exit 1
+	fi
 fi
 
 mise_bin="$HOME/bin/mise"
