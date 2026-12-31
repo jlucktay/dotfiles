@@ -56,6 +56,53 @@ teardown() {
 	assert_output 'skip   Homebrew is installed and on PATH: macOS only'
 }
 
+@test "HostName passes when any name is pinned" {
+	scutil() {
+		[[ $* == '--get HostName' ]] && echo some-machine
+	}
+
+	run check_host_name
+
+	assert_success
+	assert_output 'pass   HostName is pinned'
+}
+
+@test "HostName fails with the pin step when none is set" {
+	scutil() {
+		echo >&2 'HostName: not set'
+
+		return 1
+	}
+
+	run check_host_name
+
+	assert_success
+	assert_output "$(printf '%s\n' \
+		'FAIL   HostName is pinned: it is not set, so the machine key can change with the network' \
+		'       fix: sudo scutil --set HostName <name>')"
+}
+
+@test "HostName is skipped off macOS" {
+	os_name=Linux
+
+	run check_host_name
+
+	assert_success
+	assert_output 'skip   HostName is pinned: macOS only'
+}
+
+@test "the doctor includes the HostName check" {
+	stub_every_check
+	check_host_name() {
+		report fail 'HostName is pinned'
+	}
+
+	run main
+
+	assert_failure
+	assert_line 'FAIL   HostName is pinned'
+}
+
 @test "mise passes when it is executable at ~/bin/mise" {
 	gmkdir "$HOME/bin"
 	printf '#!/bin/sh\n' > "$HOME/bin/mise"
