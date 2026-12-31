@@ -10,3 +10,4 @@
   - Commit with `git commit --file=<message file>`, match `.git` with a glob, and move any other step whose text needs `git`, `github`, `HOME=`, a `GIT_*=` variable or an `env` option, such as fixture data for `bash -c`, a redirect or `GIT_SSH_COMMAND=<stub>`, into a script file outside the repo. Replaces: those words and options in another command's text.
 - **Handoff and retro documents**: save them to `~/handoffs/<YYYY-MM-DD>-<slug>.md`, also when a skill names the temporary directory, and use that path in the resume command. They have to outlive a restart, and macOS prunes `$TMPDIR`.
 - **CI watch after a push**: start `gh pr checks --watch` once `gh pr checks` shows the pushed commit's checks as pending. Started sooner, it reports the previous run's result or exits with `no checks reported`.
+- **Testing 1Password sign-in**: use `op run --env-file=<file> -- true`, not `op whoami`, which can report `account is not signed in` while `op run` works.
