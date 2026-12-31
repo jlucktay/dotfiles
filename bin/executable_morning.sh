@@ -57,7 +57,7 @@ fi
 
 # Always update all the things.
 if has_tool topgrade; then
-	command_queue+=("HOMEBREW_NO_ASK=1 topgrade")
+	command_queue+=("HOMEBREW_NO_ASK=1 topgrade --no-ask-retry --yes mise")
 fi
 
 if docker info &> /dev/null; then

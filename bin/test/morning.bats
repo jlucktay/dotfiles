@@ -161,3 +161,13 @@ fake_docker() {
 	run gcat "$CALLS"
 	refute_line --partial 'open'
 }
+
+@test "topgrade runs without stopping to ask about mise or a failed step" {
+	fake topgrade
+
+	run_morning
+
+	assert_success
+	run gcat "$CALLS"
+	assert_line 'topgrade --no-ask-retry --yes mise'
+}
