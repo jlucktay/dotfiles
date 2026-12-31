@@ -40,7 +40,7 @@ my_drive="$HOME/Library/CloudStorage/GoogleDrive-jlucktay@gmail.com/My Drive"
 dest="$my_drive/Claude/$machine_key"
 base="$HOME/.claude"
 today="$(gdate +%F)"
-upload_timeout_seconds=60
+upload_timeout_seconds=180
 upload_poll_seconds=1
 
 rclone_flags=(
