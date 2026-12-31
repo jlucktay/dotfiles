@@ -12,6 +12,10 @@ _Avoid_: Host, box, laptop
 The lowercased hostname that names a **Machine**'s **Machine outputs**.
 _Avoid_: Machine name, hostname
 
+**Personal machine**:
+A **Machine** whose private data may be copied to the personal Google Drive, listed by its **Machine key**. A **Machine** that isn't listed counts as a work one.
+_Avoid_: Home machine, non-work machine
+
 ## Machine outputs
 
 **Machine output**:
